@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:manga_kuru/core/app_version.dart';
 import 'package:manga_kuru/core/url_launcher.dart';
 import 'package:manga_kuru/data/provider/update_provider.dart';
 import 'package:manga_kuru/model/manga.dart';
@@ -164,7 +165,16 @@ class _HomeContent extends ConsumerWidget {
             isNew: (manga) => favoriteIds.contains(manga.id),
             onMangaTap: (manga) => openMangaUrl(context, manga),
           )),
-          const SizedBox(height: 32),
+          const SizedBox(height: 16),
+          // Version footer
+          Center(
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(AppVersion.buildLabel,
+                style: TextStyle(fontSize: 10, color: Colors.grey.shade400)),
+            ),
+          ),
+          const SizedBox(height: 16),
         ]);
       },
       loading: () => const Center(child: CircularProgressIndicator()),

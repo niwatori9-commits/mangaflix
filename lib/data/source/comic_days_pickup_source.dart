@@ -111,7 +111,7 @@ class ComicDaysPickupSource implements UpdateSource {
 
   Future<Manga?> _fetchWorkRss(String seriesId) async {
     try {
-      final rssUrl = "https://comic-days.com/rss/series/";
+      final rssUrl = "https://comic-days.com/rss/series/$seriesId";
 
       final response = await _client
           .get(Uri.parse(rssUrl), headers: {"User-Agent": "MangaKuru/1.0"})
