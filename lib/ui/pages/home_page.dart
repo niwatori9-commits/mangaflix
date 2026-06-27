@@ -1,0 +1,223 @@
+import 'dart:math';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:manga_kuru/core/url_launcher.dart';
+import 'package:manga_kuru/data/provider/update_provider.dart';
+import 'package:manga_kuru/model/manga.dart';
+import 'package:manga_kuru/model/publisher.dart';
+import 'package:manga_kuru/ui/pages/favorites_page.dart';
+import 'package:manga_kuru/ui/pages/settings_page.dart';
+import 'package:manga_kuru/ui/widgets/publisher_section.dart';
+import 'package:manga_kuru/ui/widgets/today_updates_section.dart';
+
+class HomePage extends StatelessWidget {
+  const HomePage({super.key});
+  @override
+  Widget build(BuildContext context) => const _HomeShell();
+}
+
+class _HomeShell extends ConsumerStatefulWidget {
+  const _HomeShell();
+  @override
+  ConsumerState<_HomeShell> createState() => _HomeShellState();
+}
+
+class _HomeShellState extends ConsumerState<_HomeShell> {
+  int _currentIndex = 0;
+  bool _isRefreshing = false;
+
+  Future<void> _refresh() async {
+    setState(() => _isRefreshing = true);
+    ref.invalidate(allPublisherMangasProvider);
+    ref.invalidate(favoriteUpdatesProvider);
+    await Future.delayed(const Duration(milliseconds: 500));
+    setState(() => _isRefreshing = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        toolbarHeight: 0,
+      ),
+      body: Column(
+        children: [
+          // Top icon bar
+          _TopBar(onRefresh: _refresh, isRefreshing: _isRefreshing),
+          // Content area
+          Expanded(child: _buildContent()),
+          // Bottom nav bar
+          _BottomNav(currentIndex: _currentIndex, onTap: (i) => setState(() => _currentIndex = i)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildContent() {
+    return IndexedStack(
+      index: _currentIndex,
+      children: [
+        _HomeContent(onRefresh: _refresh),
+        const FavoritesPage(),
+      ],
+    );
+  }
+}
+
+class _TopBar extends StatelessWidget {
+  final VoidCallback onRefresh;
+  final bool isRefreshing;
+  const _TopBar({required this.onRefresh, required this.isRefreshing});
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.end,
+        children: [
+          if (isRefreshing)
+            const SizedBox(width: 20, height: 20,
+              child: CircularProgressIndicator(strokeWidth: 2)),
+          if (!isRefreshing)
+            IconButton(icon: const Icon(Icons.refresh), onPressed: onRefresh, tooltip: null),
+          IconButton(
+            icon: const Icon(Icons.settings_outlined),
+            tooltip: null,
+            onPressed: () => Navigator.push(context,
+              MaterialPageRoute(builder: (_) => const SettingsPage())),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BottomNav extends StatelessWidget {
+  final int currentIndex;
+  final void Function(int) onTap;
+  const _BottomNav({required this.currentIndex, required this.onTap});
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: [
+            IconButton(
+              icon: Icon(currentIndex == 0 ? Icons.home : Icons.home_outlined),
+              onPressed: () => onTap(0),
+              tooltip: null,
+            ),
+            IconButton(
+              icon: Icon(currentIndex == 1 ? Icons.favorite : Icons.favorite_outline),
+              onPressed: () => onTap(1),
+              tooltip: null,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _HomeContent extends ConsumerWidget {
+  final VoidCallback onRefresh;
+  const _HomeContent({required this.onRefresh});
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final allUpdatesAsync = ref.watch(allPublisherMangasProvider);
+    final favUpdatesAsync = ref.watch(favoriteUpdatesProvider);
+    return RefreshIndicator(
+      onRefresh: () async => onRefresh(),
+      child: ListView(
+        children: [
+          _buildBody(context, ref, allUpdatesAsync, favUpdatesAsync),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBody(BuildContext context, WidgetRef ref,
+      AsyncValue<Map<Publisher, List<Manga>>> allUpdatesAsync,
+      AsyncValue<List<Manga>> favUpdatesAsync) {
+    return allUpdatesAsync.when(
+      data: (publisherMap) {
+        final allMangas = publisherMap.values.expand((list) => list).toList();
+        final now = DateTime.now();
+        final todayMangas = allMangas
+            .where((m) => m.latestUpdate != null && now.difference(m.latestUpdate!).inHours < 24).toList();
+        final sortedPublishers = Publisher.values.where((p) => publisherMap.containsKey(p) && publisherMap[p]!.isNotEmpty);
+        final publisherSections = sortedPublishers.map((p) => MapEntry(p, publisherMap[p]!)).toList();
+        final favoriteIds = favUpdatesAsync.whenOrNull(data: (list) => list.map((m) => m.id).toSet()) ?? {};
+        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          // Hero banner
+          if (allMangas.isNotEmpty)
+            _HeroBanner(mangas: allMangas, onTap: (manga) => openMangaUrl(context, manga)),
+          // Today updates section
+          if (todayMangas.isNotEmpty)
+            TodayUpdatesSection(updatedMangas: todayMangas, onMangaTap: (manga) => openMangaUrl(context, manga)),
+          if (todayMangas.isNotEmpty) const Divider(height: 1, indent: 16, endIndent: 16),
+          // Publisher sections
+          ...publisherSections.map((entry) => PublisherSection(
+            publisher: entry.key, mangas: entry.value,
+            isNew: (manga) => favoriteIds.contains(manga.id),
+            onMangaTap: (manga) => openMangaUrl(context, manga),
+          )),
+          const SizedBox(height: 32),
+        ]);
+      },
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (e, _) => Center(child: Padding(padding: const EdgeInsets.all(48),
+        child: Text(e.toString(), style: TextStyle(color: Colors.grey)))),
+    );
+  }
+}
+
+class _HeroBanner extends StatelessWidget {
+  final List<Manga> mangas;
+  final void Function(Manga) onTap;
+  const _HeroBanner({required this.mangas, required this.onTap});
+  @override
+  Widget build(BuildContext context) {
+    final hero = mangas[Random(42).nextInt(mangas.length)];
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+      child: GestureDetector(
+        onTap: () => onTap(hero),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: SizedBox(height: 200, width: double.infinity, child: Stack(fit: StackFit.expand, children: [
+            _buildHeroImage(hero),
+            Positioned(bottom: 0, left: 0, right: 0, child: Container(
+              height: 120,
+              decoration: BoxDecoration(gradient: LinearGradient(
+                begin: Alignment.topCenter, end: Alignment.bottomCenter,
+                colors: [Colors.transparent, Colors.black.withAlpha(180)],
+              )),
+            )),
+            Positioned(bottom: 16, left: 16, right: 16, child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(hero.displayTitle, style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 4),
+              Row(children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(4)),
+                  child: Text(hero.publisher.displayName, style: const TextStyle(color: Colors.white, fontSize: 11)),
+                ),
+              ]),
+            ])),
+          ])),
+        ),
+      ),
+    );
+  }
+  Widget _buildHeroImage(Manga manga) {
+    final url = manga.displayImageUrl;
+    return url != null
+        ? Image.network(url, fit: BoxFit.cover, errorBuilder: (_, __, ___) => _placeholder())
+        : _placeholder();
+  }
+  Widget _placeholder() => Container(color: Colors.grey.shade300, child: const Center(child: Icon(Icons.auto_stories, size: 48, color: Colors.grey)));
+}

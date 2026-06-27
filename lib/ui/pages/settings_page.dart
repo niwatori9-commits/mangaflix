@@ -1,0 +1,35 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:manga_kuru/model/publisher.dart';
+import 'package:manga_kuru/data/provider/settings_provider.dart';
+
+class SettingsPage extends ConsumerWidget {
+  const SettingsPage({super.key});
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(settingsProvider);
+    return Scaffold(
+      appBar: AppBar(title: const Text('')),
+      body: ListView(
+        children: [
+          const Padding(
+            padding: EdgeInsets.fromLTRB(16, 8, 16, 4),
+            child: Text('Provider toggle', style: TextStyle(fontSize: 12, color: Colors.grey)),
+          ),
+          ...Publisher.values.map((p) => SwitchListTile(
+            title: Text(p.displayName, style: const TextStyle(fontSize: 14)),
+            value: settings.enabledPublishers.contains(p),
+            onChanged: (v) => ref.read(settingsProvider.notifier).togglePublisher(p),
+            dense: true,
+          )),
+          const Divider(),
+          ListTile(
+            leading: const Icon(Icons.delete_outline, size: 20),
+            title: const Text('Clear cache', style: TextStyle(fontSize: 14)),
+            onTap: () => ref.read(settingsProvider.notifier).clearCache(),
+          ),
+        ],
+      ),
+    );
+  }
+}

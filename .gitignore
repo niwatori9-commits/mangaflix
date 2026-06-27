@@ -1,0 +1,38 @@
+﻿# Flutter
+.dart_tool/
+.packages
+build/
+*.iml
+.idea/
+.vscode/
+*.lock
+*.log
+
+# Windows
+*.exe
+*.dll
+*.pdb
+*.exp
+*.lib
+*.obj
+*.ilk
+*.ncb
+*.sdf
+*.suo
+*.user
+*.vs/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Tools
+tools/*.js
+tools/*.py
+tools/*.txt
+!tools/*.dart
+
+# IDE
+*.swp
+*.swo
+*~
