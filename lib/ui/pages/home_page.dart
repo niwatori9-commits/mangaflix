@@ -380,8 +380,7 @@ class _HeroBanner extends StatelessWidget {
     return url != null
         ? Image.network(
             url,
-            fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => _placeholder(),
+            errorBuilder: (_, _, _) => _placeholder(),
           )
         : _placeholder();
   }
@@ -468,15 +467,23 @@ void _showAddDialog(BuildContext context, WidgetRef ref) {
           onPressed: () async {
             final url = urlCtrl.text.trim();
             if (url.isNotEmpty) {
-              final feedUrl = await UrlConverter.toFeedUrl(url);
-              ref
-                  .read(customSourcesProvider.notifier)
-                  .add(
-                    nameCtrl.text.trim().isNotEmpty
-                        ? nameCtrl.text.trim()
-                        : feedUrl,
-                    feedUrl,
-                  );
+              try {
+                final metadata = await UrlConverter.resolve(url);
+                final feedUrl = metadata.feedUrl;
+                final title = nameCtrl.text.trim().isNotEmpty
+                    ? nameCtrl.text.trim()
+                    : metadata.title;
+                ref.read(customSourcesProvider.notifier).add(title, feedUrl);
+              } catch (e) {
+                ref
+                    .read(customSourcesProvider.notifier)
+                    .add(
+                      nameCtrl.text.trim().isNotEmpty
+                          ? nameCtrl.text.trim()
+                          : url,
+                      url,
+                    );
+              }
             }
             if (ctx.mounted) Navigator.pop(ctx);
           },
@@ -493,3 +500,4 @@ void _showAddDialog(BuildContext context, WidgetRef ref) {
     ),
   );
 }
+
