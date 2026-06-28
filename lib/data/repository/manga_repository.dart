@@ -1,11 +1,10 @@
-import "package:manga_kuru/data/source/comic_days_pickup_source.dart";
+﻿import "package:manga_kuru/data/source/comic_days_pickup_source.dart";
 import "package:manga_kuru/data/source/comic_walker_source.dart";
 import "package:manga_kuru/data/source/local_source.dart";
 import "package:manga_kuru/data/source/magapoke_ranking_source.dart";
 import "package:manga_kuru/data/source/ogp_fetcher.dart";
-import "package:manga_kuru/data/source/rss_source.dart";
-import "package:manga_kuru/data/source/update_source.dart";
 import "package:manga_kuru/data/source/work_rss_source.dart";
+import "package:manga_kuru/data/source/update_source.dart";
 import "package:manga_kuru/model/manga.dart";
 import "package:manga_kuru/model/publisher.dart";
 import "package:manga_kuru/model/update_status.dart";
@@ -19,23 +18,38 @@ class MangaRepository {
     LocalSource? localSource,
     List<UpdateSource>? sources,
     OgpFetcher? ogpFetcher,
-  })  : _localSource = localSource ?? LocalSource(),
-        _sources = sources ?? _defaultSources(),
-        _ogpFetcher = ogpFetcher ?? OgpFetcher();
+  }) : _localSource = localSource ?? LocalSource(),
+       _sources = sources ?? _defaultSources(),
+       _ogpFetcher = ogpFetcher ?? OgpFetcher();
 
   static List<UpdateSource> _defaultSources() {
     return [
-      // }K|P: LO  RSSiCDNj
+      // Magapoke: ranked RSS (CDN)
       MagapokeRankingSource(),
-      // Wv+: 
-      WorkRssSource(name: "NWv+", feedUrl: "https://shonenjumpplus.com/rss", publisher: Publisher.shonenJumpPlus, rssOrigin: "https://shonenjumpplus.com"),
-      // Tf[Ԃ
-      WorkRssSource(name: "Tf[Ԃ", feedUrl: "https://www.sunday-webry.com/rss", publisher: Publisher.sundayWebry, rssOrigin: "https://www.sunday-webry.com"),
-      // R~bNDAYS: sbNAbv/LO  RSS
+      // Jump+: series RSS
+      WorkRssSource(
+        name: 'Jump+',
+        feedUrl: 'https://shonenjumpplus.com/rss',
+        publisher: Publisher.shonenJumpPlus,
+        rssOrigin: 'https://shonenjumpplus.com',
+      ),
+      // Sunday Webry: series RSS
+      WorkRssSource(
+        name: 'Sunday Webry',
+        feedUrl: 'https://www.sunday-webry.com/rss',
+        publisher: Publisher.sundayWebry,
+        rssOrigin: 'https://www.sunday-webry.com',
+      ),
+      // Comic DAYS: pickup RSS
       ComicDaysPickupSource(),
-      // 炰o`
-      WorkRssSource(name: "炰o`", feedUrl: "https://kuragebunch.com/rss", publisher: Publisher.kurageBunch, rssOrigin: "https://kuragebunch.com"),
-      // JhR~: LOy[W  __NEXT_DATA__
+      // Kurage Bunch: series RSS
+      WorkRssSource(
+        name: 'Kurage Bunch',
+        feedUrl: 'https://kuragebunch.com/rss',
+        publisher: Publisher.kurageBunch,
+        rssOrigin: 'https://kuragebunch.com',
+      ),
+      // Comic Walker: __NEXT_DATA__
       ComicWalkerSource(),
     ];
   }
@@ -45,11 +59,14 @@ class MangaRepository {
     final ogp = await _ogpFetcher.fetch(manga.url!);
     if (ogp.title == null && ogp.imageUrl == null) return manga;
     final needsTitleFallback = !_isValidWorkTitle(manga.title);
-    final needsImageFallback = manga.ogImageUrl == null && manga.imageUrl == null;
+    final needsImageFallback =
+        manga.ogImageUrl == null && manga.imageUrl == null;
     return manga.copyWith(
       title: needsTitleFallback && ogp.title != null ? ogp.title! : manga.title,
       ogImageUrl: needsImageFallback ? ogp.imageUrl : manga.ogImageUrl,
-      normalizedTitle: needsTitleFallback && ogp.title != null ? ogp.title! : manga.normalizedTitle,
+      normalizedTitle: needsTitleFallback && ogp.title != null
+          ? ogp.title!
+          : manga.normalizedTitle,
     );
   }
 
@@ -87,9 +104,9 @@ class MangaRepository {
     final allUpdates = await fetchAllUpdates();
     return favorites.map((favorite) {
       final match = allUpdates.cast<Manga?>().firstWhere(
-            (m) => m!.id == favorite.id,
-            orElse: () => null,
-          );
+        (m) => m!.id == favorite.id,
+        orElse: () => null,
+      );
       if (match != null) {
         return favorite.copyWith(
           latestUpdate: match.latestUpdate,
@@ -105,6 +122,8 @@ class MangaRepository {
     final enriched = await enrichWithOgp(manga);
     await _localSource.addFavorite(enriched);
   }
-  Future<void> removeFavorite(String mangaId) => _localSource.removeFavorite(mangaId);
+
+  Future<void> removeFavorite(String mangaId) =>
+      _localSource.removeFavorite(mangaId);
   Future<bool> isFavorite(String mangaId) => _localSource.isFavorite(mangaId);
 }

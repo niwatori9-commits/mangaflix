@@ -1,5 +1,5 @@
 enum Publisher {
-  shonenJumpPlus('少年ジャンプ+', 'https://shonenjumpplus.com'),
+  shonenJumpPlus('少年ジャンプ＋', 'https://shonenjumpplus.com'),
   magaPoke('マガポケ', 'https://pocket.shonenmagazine.com'),
   sundayWebry('サンデーうぇぶり', 'https://www.sunday-webry.com'),
   mangaOne('マンガワン', 'https://manga-one.com'),
