@@ -1,83 +1,340 @@
-import 'package:flutter/material.dart';
-import 'package:manga_kuru/core/url_launcher.dart';
-import 'package:manga_kuru/model/manga.dart';
-import 'package:manga_kuru/model/publisher.dart';
+﻿import "package:flutter/material.dart";
+import "package:manga_kuru/core/url_launcher.dart";
+import "package:manga_kuru/model/manga.dart";
+import "package:manga_kuru/model/publisher.dart";
 
-class PublisherAllViewPage extends StatelessWidget {
+class PublisherAllViewPage extends StatefulWidget {
   final Publisher publisher;
   final List<Manga> mangas;
-
   const PublisherAllViewPage({
     super.key,
     required this.publisher,
     required this.mangas,
   });
+  @override
+  State<PublisherAllViewPage> createState() => _PublisherAllViewPageState();
+}
+
+class _PublisherAllViewPageState extends State<PublisherAllViewPage> {
+  late List<Manga> _sortedMangas;
+  int _sortIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _sortedMangas = List.from(widget.mangas);
+    _sortByLatest();
+  }
+
+  void _sortByLatest() {
+    _sortedMangas.sort((a, b) {
+      final aDate = a.latestUpdate ?? DateTime(2000);
+      final bDate = b.latestUpdate ?? DateTime(2000);
+      return bDate.compareTo(aDate);
+    });
+  }
+
+  void _sortByAZ() {
+    _sortedMangas.sort((a, b) => a.displayTitle.compareTo(b.displayTitle));
+  }
+
+  void _onSortChanged(int index) {
+    setState(() {
+      _sortIndex = index;
+      if (index == 0) {
+        _sortByLatest();
+      } else {
+        _sortByAZ();
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFF141414),
       appBar: AppBar(
-        title: Text(publisher.displayName),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 16),
-            child: Center(
-              child: Text('${mangas.length}件',
-                  style: TextStyle(color: Colors.grey.shade600, fontSize: 13)),
+        backgroundColor: const Color(0xFF141414),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: Colors.white),
+          tooltip: null,
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: Row(
+          children: [
+            Text(
+              widget.publisher.displayName,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+              ),
             ),
-          ),
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(4),
+              ),
+              child: Text(
+                "${widget.mangas.length}",
+                style: TextStyle(
+                  color: Colors.grey.shade400,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+        ),
+        elevation: 0,
+      ),
+      body: Column(
+        children: [
+          _SortBar(sortIndex: _sortIndex, onChanged: _onSortChanged),
+          Expanded(child: _buildGrid()),
         ],
       ),
-      body: GridView.builder(
-        padding: const EdgeInsets.all(12),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 3,
-          mainAxisSpacing: 12,
-          crossAxisSpacing: 12,
-          childAspectRatio: 0.65,
+    );
+  }
+
+  Widget _buildGrid() {
+    if (_sortedMangas.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.auto_stories, size: 48, color: Colors.grey.shade700),
+            const SizedBox(height: 12),
+            Text(
+              "NO CONTENT",
+              style: TextStyle(
+                color: Colors.grey.shade600,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 2,
+              ),
+            ),
+          ],
         ),
-        itemCount: mangas.length,
-        itemBuilder: (context, index) {
-          final manga = mangas[index];
-          return _WorkTile(manga: manga, onTap: () => openMangaUrl(context, manga));
-        },
+      );
+    }
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final crossAxisCount = constraints.maxWidth > 600
+            ? 4
+            : (constraints.maxWidth > 400 ? 3 : 2);
+        return GridView.builder(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: crossAxisCount,
+            mainAxisSpacing: 16,
+            crossAxisSpacing: 12,
+            childAspectRatio: 2.0 / 3.0,
+          ),
+          itemCount: _sortedMangas.length,
+          itemBuilder: (context, index) {
+            final manga = _sortedMangas[index];
+            final isNew =
+                manga.latestUpdate != null &&
+                DateTime.now().difference(manga.latestUpdate!).inHours < 24;
+            return _MangaflixGridTile(
+              manga: manga,
+              isNew: isNew,
+              onTap: () => openMangaUrl(context, manga),
+            );
+          },
+        );
+      },
+    );
+  }
+}
+
+class _SortBar extends StatelessWidget {
+  final int sortIndex;
+  final void Function(int) onChanged;
+  const _SortBar({required this.sortIndex, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    final options = ["LATEST", "A-Z"];
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Row(
+        children: List.generate(options.length, (index) {
+          final isSelected = sortIndex == index;
+          return Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: GestureDetector(
+              onTap: () => onChanged(index),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: isSelected
+                      ? const Color(0xFFE50914)
+                      : Colors.white.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  options[index],
+                  style: TextStyle(
+                    color: isSelected ? Colors.white : Colors.grey.shade400,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1,
+                  ),
+                ),
+              ),
+            ),
+          );
+        }),
       ),
     );
   }
 }
 
-class _WorkTile extends StatelessWidget {
+class _MangaflixGridTile extends StatelessWidget {
   final Manga manga;
-  final VoidCallback? onTap;
-
-  const _WorkTile({required this.manga, this.onTap});
+  final bool isNew;
+  final VoidCallback onTap;
+  const _MangaflixGridTile({
+    required this.manga,
+    required this.isNew,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return GestureDetector(
       onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: _buildThumbnail(),
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(4),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(
+                      0xFFE50914,
+                    ).withValues(alpha: isNew ? 0.2 : 0.08),
+                    blurRadius: isNew ? 12 : 6,
+                    spreadRadius: 0,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(4),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    _buildThumbnail(),
+                    Positioned(
+                      bottom: 0,
+                      left: 0,
+                      right: 0,
+                      child: Container(
+                        height: 56,
+                        decoration: const BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [Colors.transparent, Color(0xCC141414)],
+                          ),
+                        ),
+                      ),
+                    ),
+                    if (isNew)
+                      Positioned(
+                        top: 6,
+                        left: 6,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: theme.colorScheme.primary,
+                            borderRadius: BorderRadius.circular(3),
+                          ),
+                          child: const Text(
+                            "NEW",
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 9,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.5,
+                              height: 1.1,
+                            ),
+                          ),
+                        ),
+                      ),
+                    if (manga.episodeTitle != null &&
+                        manga.episodeTitle!.isNotEmpty)
+                      Positioned(
+                        bottom: 6,
+                        left: 6,
+                        right: 6,
+                        child: Text(
+                          manga.episodeTitle!,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w400,
+                          ),
+                        ),
+                      ),
+                    Center(
+                      child: Container(
+                        width: 32,
+                        height: 32,
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: 0.3),
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.5),
+                            width: 1.5,
+                          ),
+                        ),
+                        child: const Icon(
+                          Icons.play_arrow_rounded,
+                          color: Colors.white,
+                          size: 18,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           Text(
             manga.displayTitle,
-            maxLines: 2,
+            maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, height: 1.2),
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
           ),
+          const SizedBox(height: 2),
           if (manga.episodeTitle != null && manga.episodeTitle!.isNotEmpty)
             Text(
               manga.episodeTitle!,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 11, color: Colors.grey.shade500),
+              style: TextStyle(color: Colors.grey.shade500, fontSize: 10),
             ),
         ],
       ),
@@ -86,12 +343,13 @@ class _WorkTile extends StatelessWidget {
 
   Widget _buildThumbnail() {
     final imageUrl = manga.displayImageUrl;
-    if (imageUrl != null) {
+    if (imageUrl != null && imageUrl.isNotEmpty) {
       return Image.network(
         imageUrl,
         fit: BoxFit.cover,
         width: double.infinity,
-        errorBuilder: (_, __, ___) => _placeholder(),
+        height: double.infinity,
+        errorBuilder: (context, error, stackTrace) => _placeholder(),
       );
     }
     return _placeholder();
@@ -99,8 +357,10 @@ class _WorkTile extends StatelessWidget {
 
   Widget _placeholder() {
     return Container(
-      color: Colors.grey.shade200,
-      child: Center(child: Icon(Icons.image_outlined, color: Colors.grey.shade400, size: 28)),
+      color: const Color(0xFF2A2A2A),
+      child: const Center(
+        child: Icon(Icons.auto_stories, color: Color(0xFF555555), size: 28),
+      ),
     );
   }
 }
