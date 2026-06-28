@@ -38,9 +38,7 @@ class _HomeShellState extends ConsumerState<_HomeShell> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        toolbarHeight: 0,
-      ),
+      appBar: AppBar(toolbarHeight: 0),
       body: Column(
         children: [
           // Top icon bar
@@ -48,7 +46,10 @@ class _HomeShellState extends ConsumerState<_HomeShell> {
           // Content area
           Expanded(child: _buildContent()),
           // Bottom nav bar
-          _BottomNav(currentIndex: _currentIndex, onTap: (i) => setState(() => _currentIndex = i)),
+          _BottomNav(
+            currentIndex: _currentIndex,
+            onTap: (i) => setState(() => _currentIndex = i),
+          ),
         ],
       ),
     );
@@ -77,15 +78,24 @@ class _TopBar extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
           if (isRefreshing)
-            const SizedBox(width: 20, height: 20,
-              child: CircularProgressIndicator(strokeWidth: 2)),
+            const SizedBox(
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
           if (!isRefreshing)
-            IconButton(icon: const Icon(Icons.refresh), onPressed: onRefresh, tooltip: null),
+            IconButton(
+              icon: const Icon(Icons.refresh),
+              onPressed: onRefresh,
+              tooltip: null,
+            ),
           IconButton(
             icon: const Icon(Icons.settings_outlined),
             tooltip: null,
-            onPressed: () => Navigator.push(context,
-              MaterialPageRoute(builder: (_) => const SettingsPage())),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const SettingsPage()),
+            ),
           ),
         ],
       ),
@@ -111,7 +121,9 @@ class _BottomNav extends StatelessWidget {
               tooltip: null,
             ),
             IconButton(
-              icon: Icon(currentIndex == 1 ? Icons.favorite : Icons.favorite_outline),
+              icon: Icon(
+                currentIndex == 1 ? Icons.favorite : Icons.favorite_outline,
+              ),
               onPressed: () => onTap(1),
               tooltip: null,
             ),
@@ -132,54 +144,101 @@ class _HomeContent extends ConsumerWidget {
     return RefreshIndicator(
       onRefresh: () async => onRefresh(),
       child: ListView(
-        children: [
-          _buildBody(context, ref, allUpdatesAsync, favUpdatesAsync),
-        ],
+        children: [_buildBody(context, ref, allUpdatesAsync, favUpdatesAsync)],
       ),
     );
   }
 
-  Widget _buildBody(BuildContext context, WidgetRef ref,
-      AsyncValue<Map<Publisher, List<Manga>>> allUpdatesAsync,
-      AsyncValue<List<Manga>> favUpdatesAsync) {
+  Widget _buildBody(
+    BuildContext context,
+    WidgetRef ref,
+    AsyncValue<Map<Publisher, List<Manga>>> allUpdatesAsync,
+    AsyncValue<List<Manga>> favUpdatesAsync,
+  ) {
     return allUpdatesAsync.when(
       data: (publisherMap) {
         final allMangas = publisherMap.values.expand((list) => list).toList();
         final now = DateTime.now();
         final todayMangas = allMangas
-            .where((m) => m.latestUpdate != null && now.difference(m.latestUpdate!).inHours < 24).toList();
-        final sortedPublishers = Publisher.values.where((p) => publisherMap.containsKey(p) && publisherMap[p]!.isNotEmpty);
-        final publisherSections = sortedPublishers.map((p) => MapEntry(p, publisherMap[p]!)).toList();
-        final favoriteIds = favUpdatesAsync.whenOrNull(data: (list) => list.map((m) => m.id).toSet()) ?? {};
-        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          // Hero banner
-          if (allMangas.isNotEmpty)
-            _HeroBanner(mangas: allMangas, onTap: (manga) => openMangaUrl(context, manga)),
-          // Today updates section
-          if (todayMangas.isNotEmpty)
-            TodayUpdatesSection(updatedMangas: todayMangas, onMangaTap: (manga) => openMangaUrl(context, manga)),
-          if (todayMangas.isNotEmpty) const Divider(height: 1, indent: 16, endIndent: 16),
-          // Publisher sections
-          ...publisherSections.map((entry) => PublisherSection(
-            publisher: entry.key, mangas: entry.value,
-            isNew: (manga) => favoriteIds.contains(manga.id),
-            onMangaTap: (manga) => openMangaUrl(context, manga),
-          )),
-          const SizedBox(height: 16),
-          // Version footer
-          Center(
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Text(AppVersion.buildLabel,
-                style: TextStyle(fontSize: 10, color: Colors.grey.shade400)),
+            .where(
+              (m) =>
+                  m.latestUpdate != null &&
+                  now.difference(m.latestUpdate!).inHours < 24,
+            )
+            .toList();
+        final sortedPublishers = Publisher.values.where(
+          (p) => publisherMap.containsKey(p) && publisherMap[p]!.isNotEmpty,
+        );
+        final publisherSections = sortedPublishers
+            .map((p) => MapEntry(p, publisherMap[p]!))
+            .toList();
+        final favoriteIds =
+            favUpdatesAsync.whenOrNull(
+              data: (list) => list.map((m) => m.id).toSet(),
+            ) ??
+            {};
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Hero banner
+            if (allMangas.isNotEmpty)
+              _HeroBanner(
+                mangas: allMangas,
+                onTap: (manga) => openMangaUrl(context, manga),
+              ),
+            // Today updates section
+            if (todayMangas.isNotEmpty)
+              TodayUpdatesSection(
+                updatedMangas: todayMangas,
+                onMangaTap: (manga) => openMangaUrl(context, manga),
+              ),
+            if (todayMangas.isNotEmpty)
+              Container(
+                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                height: 2,
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      Color(0xFFE50914),
+                      Color(0xFF8B0000),
+                      Colors.transparent,
+                    ],
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                  ),
+                ),
+              ),
+            // Publisher sections
+            ...publisherSections.map(
+              (entry) => PublisherSection(
+                publisher: entry.key,
+                mangas: entry.value,
+                isNew: (manga) => favoriteIds.contains(manga.id),
+                onMangaTap: (manga) => openMangaUrl(context, manga),
+              ),
             ),
-          ),
-          const SizedBox(height: 16),
-        ]);
+            const SizedBox(height: 16),
+            // Version footer
+            Center(
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(
+                  AppVersion.buildLabel,
+                  style: TextStyle(fontSize: 10, color: Colors.grey.shade400),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+          ],
+        );
       },
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, _) => Center(child: Padding(padding: const EdgeInsets.all(48),
-        child: Text(e.toString(), style: TextStyle(color: Colors.grey)))),
+      error: (e, _) => Center(
+        child: Padding(
+          padding: const EdgeInsets.all(48),
+          child: Text(e.toString(), style: TextStyle(color: Colors.grey)),
+        ),
+      ),
     );
   }
 }
@@ -198,58 +257,129 @@ class _HeroBanner extends StatelessWidget {
         onTap: () => onTap(hero),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(0),
-          child: SizedBox(height: 280, width: double.infinity, child: Stack(fit: StackFit.expand, children: [
-            _buildHeroImage(hero),
-            Positioned(top: 0, left: 0, right: 0, child: Container(
-              height: 80,
-              decoration: BoxDecoration(gradient: LinearGradient(
-                begin: Alignment.topCenter, end: Alignment.bottomCenter,
-                colors: [Colors.black.withValues(alpha: 0.4), Colors.transparent],
-              )),
-            )),
-            Positioned(bottom: 0, left: 0, right: 0, child: Container(
-              height: 140,
-              decoration: BoxDecoration(gradient: LinearGradient(
-                begin: Alignment.topCenter, end: Alignment.bottomCenter,
-                colors: [Colors.transparent, Colors.black.withValues(alpha: 0.85)],
-              )),
-            )),
-            Positioned(bottom: 24, left: 20, right: 20, child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(hero.displayTitle,
-                style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold, shadows: [Shadow(color: Colors.black54, blurRadius: 8)]),
-              ),
-              const SizedBox(height: 6),
-              Row(children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.primary,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                  child: Text(hero.publisher.displayName,
-                    style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600),
+          child: SizedBox(
+            height: 280,
+            width: double.infinity,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                _buildHeroImage(hero),
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  child: Container(
+                    height: 80,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Colors.black.withValues(alpha: 0.4),
+                          Colors.transparent,
+                        ],
+                      ),
+                    ),
                   ),
                 ),
-                if (hero.episodeTitle != null && hero.episodeTitle!.isNotEmpty) ...[
-                  const SizedBox(width: 8),
-                  Text(hero.episodeTitle!,
-                    maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 12),
+                Positioned(
+                  bottom: 0,
+                  left: 0,
+                  right: 0,
+                  child: Container(
+                    height: 140,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Colors.transparent,
+                          Colors.black.withValues(alpha: 0.85),
+                        ],
+                      ),
+                    ),
                   ),
-                ],
-              ]),
-            ])),
-          ])),
+                ),
+                Positioned(
+                  bottom: 24,
+                  left: 20,
+                  right: 20,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        hero.displayTitle,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold,
+                          shadows: [
+                            Shadow(color: Colors.black54, blurRadius: 8),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: theme.colorScheme.primary,
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                            child: Text(
+                              hero.publisher.displayName,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                          if (hero.episodeTitle != null &&
+                              hero.episodeTitle!.isNotEmpty) ...[
+                            const SizedBox(width: 8),
+                            Text(
+                              hero.episodeTitle!,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: Colors.white.withValues(alpha: 0.7),
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
   }
+
   Widget _buildHeroImage(Manga manga) {
     final url = manga.displayImageUrl;
     return url != null
-        ? Image.network(url, fit: BoxFit.cover, errorBuilder: (_, __, ___) => _placeholder())
+        ? Image.network(
+            url,
+            fit: BoxFit.cover,
+            errorBuilder: (_, __, ___) => _placeholder(),
+          )
         : _placeholder();
   }
-  Widget _placeholder() => Container(color: const Color(0xFF2A2A2A), child: const Center(child: Icon(Icons.auto_stories, size: 48, color: Colors.grey)));
+
+  Widget _placeholder() => Container(
+    color: const Color(0xFF2A2A2A),
+    child: const Center(
+      child: Icon(Icons.auto_stories, size: 48, color: Colors.grey),
+    ),
+  );
 }

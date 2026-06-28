@@ -133,8 +133,8 @@ class _PublisherAllViewPageState extends ConsumerState<PublisherAllViewPage> {
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: crossAxisCount,
-            mainAxisSpacing: 16,
-            crossAxisSpacing: 12,
+            mainAxisSpacing: 10,
+            crossAxisSpacing: 8,
             childAspectRatio: 2.0 / 3.0,
           ),
           itemCount: _sortedMangas.length,
@@ -252,7 +252,7 @@ class _MangaflixGridTile extends StatelessWidget {
                       left: 0,
                       right: 0,
                       child: Container(
-                        height: 56,
+                        height: 40,
                         decoration: const BoxDecoration(
                           gradient: LinearGradient(
                             begin: Alignment.topCenter,
@@ -304,42 +304,23 @@ class _MangaflixGridTile extends StatelessWidget {
                           ),
                         ),
                       ),
-                    Center(
-                      child: Container(
-                        width: 32,
-                        height: 32,
-                        decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.3),
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.5),
-                            width: 1.5,
-                          ),
-                        ),
-                        child: const Icon(
-                          Icons.play_arrow_rounded,
-                          color: Colors.white,
-                          size: 18,
-                        ),
-                      ),
-                    ),
                   ],
                 ),
               ),
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           Text(
             manga.displayTitle,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               color: Colors.white,
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
+              fontSize: 11,
+              fontWeight: FontWeight.w500,
             ),
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: 1),
           if (manga.episodeTitle != null && manga.episodeTitle!.isNotEmpty)
             Text(
               manga.episodeTitle!,

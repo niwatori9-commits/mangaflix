@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:manga_kuru/model/manga.dart';
 import 'package:manga_kuru/model/publisher.dart';
@@ -28,24 +28,49 @@ class PublisherSection extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // Red accent line
+        Container(
+          margin: const EdgeInsets.fromLTRB(16, 2, 16, 0),
+          height: 2,
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              colors: [
+                Color(0xFFE50914),
+                Color(0xFF8B0000),
+                Colors.transparent,
+              ],
+              begin: Alignment.centerLeft,
+              end: Alignment.centerRight,
+            ),
+          ),
+        ),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
           child: Row(
             children: [
               Text(
-                publisher.displayName,
+                publisher.displayName.toUpperCase(),
                 style: TextStyle(
-                  fontSize: 15,
+                  fontSize: 13,
                   fontWeight: FontWeight.w700,
                   color: theme.colorScheme.onSurface,
+                  letterSpacing: 1,
                 ),
               ),
               const SizedBox(width: 8),
-              Text(
-                '${mangas.length}',
-                style: TextStyle(
-                  fontSize: 11,
-                  color: theme.colorScheme.onSurfaceVariant,
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE50914).withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  '${mangas.length}',
+                  style: const TextStyle(
+                    fontSize: 10,
+                    color: Color(0xFFE50914),
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
               const Spacer(),
