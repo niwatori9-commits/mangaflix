@@ -1,7 +1,9 @@
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:manga_kuru/data/provider/settings_provider.dart";
+import "package:manga_kuru/data/provider/onboarding_provider.dart";
 import "package:manga_kuru/ui/pages/home_page.dart";
+import "package:manga_kuru/ui/pages/onboarding_page.dart";
 
 class MangaKuruApp extends ConsumerWidget {
   const MangaKuruApp({super.key});
@@ -14,7 +16,7 @@ class MangaKuruApp extends ConsumerWidget {
       theme: _buildTheme(Brightness.light),
       darkTheme: _buildTheme(Brightness.dark),
       themeMode: isDarkMode ? ThemeMode.dark : ThemeMode.light,
-      home: const HomePage(),
+      home: _HomeRouter(),
     );
   }
 
@@ -54,6 +56,21 @@ class MangaKuruApp extends ConsumerWidget {
         labelMedium: TextStyle(fontFamilyFallback: ["Yu Gothic", "Meiryo"]),
         labelSmall: TextStyle(fontFamilyFallback: ["Yu Gothic", "Meiryo"]),
       ),
+    );
+  }
+}
+
+class _HomeRouter extends ConsumerWidget {
+  const _HomeRouter();
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final onboardingAsync = ref.watch(onboardingCompletedProvider);
+    return onboardingAsync.when(
+      data: (completed) =>
+          completed ? const HomePage() : const OnboardingPage(),
+      loading: () =>
+          const Scaffold(body: Center(child: CircularProgressIndicator())),
+      error: (_, __) => const HomePage(),
     );
   }
 }

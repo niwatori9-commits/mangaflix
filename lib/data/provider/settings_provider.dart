@@ -48,6 +48,15 @@ class SettingsNotifier extends Notifier<AppSettings> {
     );
   }
 
+  Future<void> setEnabledPublishers(List<Publisher> publishers) async {
+    state = state.copyWith(enabledPublishers: publishers);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(
+      'settings_enabled_publishers',
+      jsonEncode(publishers.map((p) => p.name).toList()),
+    );
+  }
+
   Future<void> toggleDarkMode() async {
     final newValue = !state.isDarkMode;
     state = state.copyWith(isDarkMode: newValue);
