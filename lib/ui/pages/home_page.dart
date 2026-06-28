@@ -1,4 +1,4 @@
-﻿import 'dart:math';
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,7 +8,7 @@ import 'package:manga_kuru/data/provider/update_provider.dart';
 import 'package:manga_kuru/model/manga.dart';
 import 'package:manga_kuru/model/publisher.dart';
 import 'package:manga_kuru/ui/pages/favorites_page.dart';
-import 'package:manga_kuru/data/provider/custom_source_provider.dart';
+import 'package:manga_kuru/data/provider/source_provider.dart';
 import 'package:manga_kuru/core/url_converter.dart';
 import 'package:manga_kuru/ui/pages/settings_page.dart';
 import 'package:manga_kuru/ui/widgets/publisher_section.dart';
@@ -378,10 +378,7 @@ class _HeroBanner extends StatelessWidget {
   Widget _buildHeroImage(Manga manga) {
     final url = manga.displayImageUrl;
     return url != null
-        ? Image.network(
-            url,
-            errorBuilder: (_, _, _) => _placeholder(),
-          )
+        ? Image.network(url, errorBuilder: (_, _, _) => _placeholder())
         : _placeholder();
   }
 
@@ -394,7 +391,6 @@ class _HeroBanner extends StatelessWidget {
 }
 
 void _showAddDialog(BuildContext context, WidgetRef ref) {
-  final nameCtrl = TextEditingController();
   final urlCtrl = TextEditingController();
   showDialog(
     context: context,
@@ -412,21 +408,6 @@ void _showAddDialog(BuildContext context, WidgetRef ref) {
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          TextField(
-            controller: nameCtrl,
-            style: const TextStyle(color: Colors.white, fontSize: 13),
-            decoration: InputDecoration(
-              hintText: 'Name (optional)',
-              hintStyle: TextStyle(color: Colors.grey.shade600, fontSize: 12),
-              enabledBorder: UnderlineInputBorder(
-                borderSide: BorderSide(color: Colors.grey.shade700),
-              ),
-              focusedBorder: const UnderlineInputBorder(
-                borderSide: BorderSide(color: Color(0xFFE50914)),
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
           TextField(
             controller: urlCtrl,
             style: const TextStyle(color: Colors.white, fontSize: 13),
@@ -469,20 +450,15 @@ void _showAddDialog(BuildContext context, WidgetRef ref) {
             if (url.isNotEmpty) {
               try {
                 final metadata = await UrlConverter.resolve(url);
-                final feedUrl = metadata.feedUrl;
-                final title = nameCtrl.text.trim().isNotEmpty
-                    ? nameCtrl.text.trim()
-                    : metadata.title;
-                ref.read(customSourcesProvider.notifier).add(title, feedUrl);
-              } catch (e) {
                 ref
-                    .read(customSourcesProvider.notifier)
+                    .read(sourcesProvider.notifier)
                     .add(
-                      nameCtrl.text.trim().isNotEmpty
-                          ? nameCtrl.text.trim()
-                          : url,
-                      url,
+                      metadata.originalUrl,
+                      metadata.feedUrl,
+                      metadata.title,
                     );
+              } catch (e) {
+                ref.read(sourcesProvider.notifier).add(url, url, url);
               }
             }
             if (ctx.mounted) Navigator.pop(ctx);
@@ -500,4 +476,3 @@ void _showAddDialog(BuildContext context, WidgetRef ref) {
     ),
   );
 }
-

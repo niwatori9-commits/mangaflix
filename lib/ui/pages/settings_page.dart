@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:manga_kuru/core/app_version.dart';
-import 'package:manga_kuru/data/provider/custom_source_provider.dart';
+import 'package:manga_kuru/data/provider/source_provider.dart';
 import 'package:manga_kuru/model/publisher.dart';
 import 'package:manga_kuru/data/provider/settings_provider.dart';
 
@@ -11,7 +11,7 @@ class SettingsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(settingsProvider);
-    final customSources = ref.watch(customSourcesProvider);
+    final sources = ref.watch(sourcesProvider);
 
     return Scaffold(
       appBar: AppBar(title: const Text('')),
@@ -47,6 +47,54 @@ class SettingsPage extends ConsumerWidget {
               dense: true,
             ),
           ),
+
+          const Divider(),
+
+          // All Sources section
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+            child: Text(
+              'Sources',
+              style: TextStyle(fontSize: 12, color: Colors.grey.shade500),
+            ),
+          ),
+          for (final source in sources)
+            ListTile(
+              dense: true,
+              title: Text(source.title, style: const TextStyle(fontSize: 13)),
+              subtitle: Text(
+                source.url,
+                style: TextStyle(fontSize: 10, color: Colors.grey.shade500),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(
+                    width: 36,
+                    height: 36,
+                    child: Switch(
+                      value: source.enabled,
+                      onChanged: (v) =>
+                          ref.read(sourcesProvider.notifier).toggle(source.id),
+                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                  ),
+                  if (!source.isBuiltin)
+                    IconButton(
+                      icon: Icon(
+                        Icons.delete_outline,
+                        size: 18,
+                        color: Colors.red.shade400,
+                      ),
+                      tooltip: null,
+                      onPressed: () =>
+                          ref.read(sourcesProvider.notifier).remove(source.id),
+                    ),
+                ],
+              ),
+            ),
 
           const Divider(),
 
@@ -103,36 +151,6 @@ class SettingsPage extends ConsumerWidget {
               ),
             ),
           ),
-
-          // Custom Sources section
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-            child: Text(
-              'Custom Sources',
-              style: TextStyle(fontSize: 12, color: Colors.grey.shade500),
-            ),
-          ),
-          for (final source in customSources)
-            ListTile(
-              dense: true,
-              title: Text(source.title, style: const TextStyle(fontSize: 13)),
-              subtitle: Text(
-                source.url,
-                style: TextStyle(fontSize: 10, color: Colors.grey.shade500),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              trailing: IconButton(
-                icon: Icon(
-                  Icons.delete_outline,
-                  size: 18,
-                  color: Colors.red.shade400,
-                ),
-                tooltip: null,
-                onPressed: () =>
-                    ref.read(customSourcesProvider.notifier).remove(source.id),
-              ),
-            ),
 
           const SizedBox(height: 32),
         ],
