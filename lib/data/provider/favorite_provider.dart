@@ -2,13 +2,8 @@
 import "package:manga_kuru/data/provider/repository_provider.dart";
 import "package:manga_kuru/model/manga.dart";
 
-final favoritesProvider = FutureProvider<List<Manga>>((ref) async {
-  final repository = ref.watch(mangaRepositoryProvider);
-  return repository.getFavorites();
-});
-
 final favoriteIdsProvider = Provider<Set<String>>((ref) {
-  final favorites = ref.watch(favoritesProvider).asData?.value ?? [];
+  final favorites = ref.watch(favoriteProvider).asData?.value ?? [];
   return favorites.map((m) => m.id).toSet();
 });
 

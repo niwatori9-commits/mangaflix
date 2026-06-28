@@ -1,4 +1,4 @@
-import 'dart:math';
+﻿import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:manga_kuru/core/app_version.dart';
@@ -7,6 +7,7 @@ import 'package:manga_kuru/data/provider/update_provider.dart';
 import 'package:manga_kuru/model/manga.dart';
 import 'package:manga_kuru/model/publisher.dart';
 import 'package:manga_kuru/ui/pages/favorites_page.dart';
+import 'package:manga_kuru/ui/pages/library_page.dart';
 import 'package:manga_kuru/ui/pages/settings_page.dart';
 import 'package:manga_kuru/ui/widgets/publisher_section.dart';
 import 'package:manga_kuru/ui/widgets/today_updates_section.dart';
