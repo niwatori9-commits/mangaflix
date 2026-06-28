@@ -287,6 +287,30 @@ class _MangaflixGridTile extends StatelessWidget {
                           ),
                         ),
                       ),
+                    // Favorite button top-right
+                    Positioned(
+                      top: 4,
+                      right: 4,
+                      child: GestureDetector(
+                        onTap: onToggleFavorite,
+                        behavior: HitTestBehavior.opaque,
+                        child: Container(
+                          width: 28,
+                          height: 28,
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.45),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            isFavorite ? Icons.star : Icons.star_border,
+                            color: isFavorite
+                                ? const Color(0xFFFFD700)
+                                : Colors.white.withValues(alpha: 0.8),
+                            size: 16,
+                          ),
+                        ),
+                      ),
+                    ),
                     if (manga.episodeTitle != null &&
                         manga.episodeTitle!.isNotEmpty)
                       Positioned(
