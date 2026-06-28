@@ -1,4 +1,4 @@
-import "package:flutter/material.dart";
+﻿import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:manga_kuru/data/provider/onboarding_provider.dart";
 import "package:manga_kuru/data/provider/settings_provider.dart";
@@ -23,33 +23,33 @@ class _SourceTemplate {
 const _templates = [
   _SourceTemplate(
     id: "magapoke",
-    label: "MAGAPOKE RSS",
+    label: "MAGAPOKE",
     subtitle: "pocket.shonenmagazine.com",
     publisher: Publisher.magaPoke,
     recommended: true,
   ),
   _SourceTemplate(
     id: "jumpplus",
-    label: "JUMP+ RSS",
+    label: "JUMP+",
     subtitle: "shonenjumpplus.com",
     publisher: Publisher.shonenJumpPlus,
     recommended: true,
   ),
   _SourceTemplate(
     id: "sunday",
-    label: "SUNDAY WEBRY RSS",
+    label: "SUNDAY WEBRY",
     subtitle: "sunday-webry.com",
     publisher: Publisher.sundayWebry,
   ),
   _SourceTemplate(
     id: "comicdays",
-    label: "COMIC DAYS RSS",
+    label: "COMIC DAYS",
     subtitle: "comic-days.com",
     publisher: Publisher.comicDays,
   ),
   _SourceTemplate(
     id: "kurage",
-    label: "KURAGE BUNCH RSS",
+    label: "KURAGE BUNCH",
     subtitle: "kuragebunch.com",
     publisher: Publisher.kurageBunch,
   ),

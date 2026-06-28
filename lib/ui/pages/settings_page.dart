@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:manga_kuru/core/app_version.dart';
 import 'package:manga_kuru/data/provider/custom_source_provider.dart';
@@ -106,7 +107,7 @@ void _showAddSourceDialog(BuildContext context, WidgetRef ref) {
     builder: (ctx) => AlertDialog(
       backgroundColor: const Color(0xFF1E1E1E),
       title: const Text(
-        'ADD RSS',
+        'ADD URL',
         style: TextStyle(
           color: Colors.white,
           fontSize: 14,
@@ -136,7 +137,7 @@ void _showAddSourceDialog(BuildContext context, WidgetRef ref) {
             controller: urlCtrl,
             style: const TextStyle(color: Colors.white, fontSize: 13),
             decoration: InputDecoration(
-              hintText: 'RSS URL',
+              hintText: 'URL (paste or type)',
               hintStyle: TextStyle(color: Colors.grey.shade600, fontSize: 12),
               enabledBorder: UnderlineInputBorder(
                 borderSide: BorderSide(color: Colors.grey.shade700),
