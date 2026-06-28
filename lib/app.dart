@@ -9,8 +9,15 @@ class MangaKuruApp extends StatelessWidget {
       title: '',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorSchemeSeed: Colors.indigo,
+        colorSchemeSeed: Colors.red,
         useMaterial3: true,
+        brightness: Brightness.dark,
+        scaffoldBackgroundColor: const Color(0xFF141414),
+        appBarTheme: const AppBarTheme(backgroundColor: Colors.transparent, elevation: 0),
+        cardTheme: CardThemeData(
+          color: const Color(0xFF1E1E1E), elevation: 0,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        ),
         textTheme: const TextTheme(
           displayLarge: TextStyle(fontFamilyFallback: ['Yu Gothic', 'Meiryo']),
           displayMedium: TextStyle(fontFamilyFallback: ['Yu Gothic', 'Meiryo']),

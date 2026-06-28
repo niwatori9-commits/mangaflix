@@ -17,21 +17,26 @@ class PublisherSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (mangas.isEmpty) return const SizedBox.shrink();
+    final theme = Theme.of(context);
     final displayMangas = mangas.take(10).toList();
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
         child: Row(children: [
-          Text('${mangas.length}', style: TextStyle(fontSize: 12, color: Colors.grey.shade500)),
+          Text(publisher.displayName,
+            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: theme.colorScheme.onSurface),
+          ),
+          const SizedBox(width: 8),
+          Text('${mangas.length}',
+            style: TextStyle(fontSize: 11, color: theme.colorScheme.onSurfaceVariant),
+          ),
           const Spacer(),
           if (mangas.length > 10)
             IconButton(
-              icon: const Icon(Icons.chevron_right),
+              icon: Icon(Icons.chevron_right, color: theme.colorScheme.onSurfaceVariant),
               onPressed: () {
                 Navigator.push(context, MaterialPageRoute(
-                  builder: (_) => PublisherAllViewPage(
-                    publisher: publisher, mangas: mangas,
-                  ),
+                  builder: (_) => PublisherAllViewPage(publisher: publisher, mangas: mangas),
                 ));
               },
               tooltip: null,
@@ -39,7 +44,7 @@ class PublisherSection extends StatelessWidget {
         ]),
       ),
       SizedBox(
-        height: 230,
+        height: 260,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -48,8 +53,7 @@ class PublisherSection extends StatelessWidget {
           itemBuilder: (context, index) {
             final manga = displayMangas[index];
             final isNewManga = isNew?.call(manga) ?? false;
-            return NetflixCard(
-              manga: manga, width: 180,
+            return NetflixCard(manga: manga, width: 140,
               showNewBadge: isNewManga,
               onTap: onMangaTap != null ? () => onMangaTap!(manga) : null,
             );

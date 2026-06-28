@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:manga_kuru/model/manga.dart';
 
-/// Netflix^ cJ[h
 class NetflixCard extends StatelessWidget {
   final Manga manga;
   final double width;
@@ -13,7 +11,7 @@ class NetflixCard extends StatelessWidget {
   const NetflixCard({
     super.key,
     required this.manga,
-    this.width = 180,
+    this.width = 160,
     this.onTap,
     this.onLongPress,
     this.showNewBadge = false,
@@ -21,6 +19,7 @@ class NetflixCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return SizedBox(
       width: width,
       child: GestureDetector(
@@ -29,48 +28,76 @@ class NetflixCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: AspectRatio(
-                aspectRatio: 16 / 9,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    _buildThumbnail(),
-                    Positioned(
-                      bottom: 0, left: 0, right: 0,
-                      child: Container(
-                        height: 40,
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [Colors.transparent, Colors.black.withValues(alpha: 0.5)],
-                          ),
-                        ),
-                      ),
-                    ),
-                    if (showNewBadge)
+            Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(8),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.red.withValues(alpha: 0.15),
+                    blurRadius: 10,
+                    spreadRadius: 0,
+                    offset: Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: AspectRatio(
+                  aspectRatio: 2 / 3,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      _buildThumbnail(),
                       Positioned(
-                        top: 6, left: 6,
+                        bottom: 0, left: 0, right: 0,
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          height: 56,
                           decoration: BoxDecoration(
-                            color: Colors.red.shade600,
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                          child: const Text(
-                            'NEW',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 10,
-                              fontWeight: FontWeight.bold,
-                              height: 1.2,
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [Colors.transparent, Colors.black.withValues(alpha: 0.7)],
                             ),
                           ),
                         ),
                       ),
-                  ],
+                      if (showNewBadge)
+                        Positioned(
+                          top: 6, left: 6,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                            decoration: BoxDecoration(
+                              color: theme.colorScheme.primary,
+                              borderRadius: BorderRadius.circular(3),
+                            ),
+                            child: const Text(
+                              'NEW',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 9,
+                                fontWeight: FontWeight.w800,
+                                height: 1.1,
+                                letterSpacing: 0.5,
+                              ),
+                            ),
+                          ),
+                        ),
+                      if (manga.episodeTitle != null && manga.episodeTitle!.isNotEmpty)
+                        Positioned(
+                          bottom: 6, left: 6, right: 6,
+                          child: Text(
+                            manga.episodeTitle!,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -79,7 +106,11 @@ class NetflixCard extends StatelessWidget {
               manga.displayTitle,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 13),
+              style: TextStyle(
+                fontWeight: FontWeight.w600,
+                fontSize: 12,
+                color: theme.colorScheme.onSurface,
+              ),
             ),
           ],
         ),
@@ -101,12 +132,10 @@ class NetflixCard extends StatelessWidget {
 
   Widget _placeholder() {
     return Container(
-      color: Colors.grey.shade200,
+      color: Colors.grey.shade800,
       child: Center(
-        child: Icon(Icons.image_outlined, color: Colors.grey.shade400, size: 32),
+        child: Icon(Icons.auto_stories, color: Colors.grey.shade600, size: 28),
       ),
     );
   }
-
-  String _formatRelative(DateTime date) => '';
 }

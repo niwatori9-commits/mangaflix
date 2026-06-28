@@ -190,32 +190,54 @@ class _HeroBanner extends StatelessWidget {
   const _HeroBanner({required this.mangas, required this.onTap});
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final hero = mangas[Random(42).nextInt(mangas.length)];
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+      padding: const EdgeInsets.fromLTRB(0, 0, 0, 8),
       child: GestureDetector(
         onTap: () => onTap(hero),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(12),
-          child: SizedBox(height: 200, width: double.infinity, child: Stack(fit: StackFit.expand, children: [
+          borderRadius: BorderRadius.circular(0),
+          child: SizedBox(height: 280, width: double.infinity, child: Stack(fit: StackFit.expand, children: [
             _buildHeroImage(hero),
-            Positioned(bottom: 0, left: 0, right: 0, child: Container(
-              height: 120,
+            Positioned(top: 0, left: 0, right: 0, child: Container(
+              height: 80,
               decoration: BoxDecoration(gradient: LinearGradient(
                 begin: Alignment.topCenter, end: Alignment.bottomCenter,
-                colors: [Colors.transparent, Colors.black.withAlpha(180)],
+                colors: [Colors.black.withValues(alpha: 0.4), Colors.transparent],
               )),
             )),
-            Positioned(bottom: 16, left: 16, right: 16, child: Column(
+            Positioned(bottom: 0, left: 0, right: 0, child: Container(
+              height: 140,
+              decoration: BoxDecoration(gradient: LinearGradient(
+                begin: Alignment.topCenter, end: Alignment.bottomCenter,
+                colors: [Colors.transparent, Colors.black.withValues(alpha: 0.85)],
+              )),
+            )),
+            Positioned(bottom: 24, left: 20, right: 20, child: Column(
               crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(hero.displayTitle, style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 4),
+              Text(hero.displayTitle,
+                style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold, shadows: [Shadow(color: Colors.black54, blurRadius: 8)]),
+              ),
+              const SizedBox(height: 6),
               Row(children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                  decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(4)),
-                  child: Text(hero.publisher.displayName, style: const TextStyle(color: Colors.white, fontSize: 11)),
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.primary,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                  child: Text(hero.publisher.displayName,
+                    style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600),
+                  ),
                 ),
+                if (hero.episodeTitle != null && hero.episodeTitle!.isNotEmpty) ...[
+                  const SizedBox(width: 8),
+                  Text(hero.episodeTitle!,
+                    maxLines: 1, overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 12),
+                  ),
+                ],
               ]),
             ])),
           ])),
@@ -229,5 +251,5 @@ class _HeroBanner extends StatelessWidget {
         ? Image.network(url, fit: BoxFit.cover, errorBuilder: (_, __, ___) => _placeholder())
         : _placeholder();
   }
-  Widget _placeholder() => Container(color: Colors.grey.shade300, child: const Center(child: Icon(Icons.auto_stories, size: 48, color: Colors.grey)));
+  Widget _placeholder() => Container(color: const Color(0xFF2A2A2A), child: const Center(child: Icon(Icons.auto_stories, size: 48, color: Colors.grey)));
 }

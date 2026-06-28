@@ -48,7 +48,7 @@ class MangaCard extends StatelessWidget {
                         manga.episodeTitle!,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall?.copyWith(color: Colors.grey.shade600),
+                        style: theme.textTheme.bodySmall?.copyWith(color: Colors.grey.shade500),
                       ),
                     const SizedBox(height: 2),
                     Row(
@@ -112,10 +112,10 @@ class MangaCard extends StatelessWidget {
       width: 56,
       height: 72,
       decoration: BoxDecoration(
-        color: Colors.grey.shade100,
+        color: Colors.grey.shade800,
         borderRadius: BorderRadius.circular(6),
       ),
-      child: Icon(Icons.book_outlined, color: Colors.grey.shade400, size: 28),
+      child: Icon(Icons.book_outlined, color: Colors.grey.shade500, size: 28),
     );
   }
 
