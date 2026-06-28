@@ -1,5 +1,6 @@
 ﻿import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:manga_kuru/core/app_version.dart';
 import 'package:manga_kuru/core/url_launcher.dart';
@@ -7,7 +8,8 @@ import 'package:manga_kuru/data/provider/update_provider.dart';
 import 'package:manga_kuru/model/manga.dart';
 import 'package:manga_kuru/model/publisher.dart';
 import 'package:manga_kuru/ui/pages/favorites_page.dart';
-import 'package:manga_kuru/ui/pages/library_page.dart';
+import 'package:manga_kuru/data/provider/custom_source_provider.dart';
+import 'package:manga_kuru/core/url_converter.dart';
 import 'package:manga_kuru/ui/pages/settings_page.dart';
 import 'package:manga_kuru/ui/widgets/publisher_section.dart';
 import 'package:manga_kuru/ui/widgets/today_updates_section.dart';
@@ -39,6 +41,13 @@ class _HomeShellState extends ConsumerState<_HomeShell> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      floatingActionButton: FloatingActionButton(
+        mini: true,
+        backgroundColor: const Color(0xFFE50914),
+        onPressed: () => _showAddDialog(context, ref),
+        tooltip: null,
+        child: const Icon(Icons.add, color: Colors.white),
+      ),
       appBar: AppBar(toolbarHeight: 0),
       body: Column(
         children: [
@@ -381,6 +390,106 @@ class _HeroBanner extends StatelessWidget {
     color: const Color(0xFF2A2A2A),
     child: const Center(
       child: Icon(Icons.auto_stories, size: 48, color: Colors.grey),
+    ),
+  );
+}
+
+void _showAddDialog(BuildContext context, WidgetRef ref) {
+  final nameCtrl = TextEditingController();
+  final urlCtrl = TextEditingController();
+  showDialog(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      backgroundColor: const Color(0xFF1E1E1E),
+      title: const Text(
+        'ADD URL',
+        style: TextStyle(
+          color: Colors.white,
+          fontSize: 14,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 1,
+        ),
+      ),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            controller: nameCtrl,
+            style: const TextStyle(color: Colors.white, fontSize: 13),
+            decoration: InputDecoration(
+              hintText: 'Name (optional)',
+              hintStyle: TextStyle(color: Colors.grey.shade600, fontSize: 12),
+              enabledBorder: UnderlineInputBorder(
+                borderSide: BorderSide(color: Colors.grey.shade700),
+              ),
+              focusedBorder: const UnderlineInputBorder(
+                borderSide: BorderSide(color: Color(0xFFE50914)),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: urlCtrl,
+            style: const TextStyle(color: Colors.white, fontSize: 13),
+            decoration: InputDecoration(
+              hintText: 'URL (paste or type)',
+              hintStyle: TextStyle(color: Colors.grey.shade600, fontSize: 12),
+              enabledBorder: UnderlineInputBorder(
+                borderSide: BorderSide(color: Colors.grey.shade700),
+              ),
+              focusedBorder: const UnderlineInputBorder(
+                borderSide: BorderSide(color: Color(0xFFE50914)),
+              ),
+              suffixIcon: IconButton(
+                icon: Icon(
+                  Icons.content_paste,
+                  color: Colors.grey.shade400,
+                  size: 18,
+                ),
+                tooltip: null,
+                onPressed: () async {
+                  final clip = await Clipboard.getData(Clipboard.kTextPlain);
+                  if (clip?.text != null) urlCtrl.text = clip!.text!.trim();
+                },
+              ),
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(ctx),
+          child: const Text(
+            'CANCEL',
+            style: TextStyle(color: Colors.grey, fontSize: 11),
+          ),
+        ),
+        TextButton(
+          onPressed: () async {
+            final url = urlCtrl.text.trim();
+            if (url.isNotEmpty) {
+              final feedUrl = await UrlConverter.toFeedUrl(url);
+              ref
+                  .read(customSourcesProvider.notifier)
+                  .add(
+                    nameCtrl.text.trim().isNotEmpty
+                        ? nameCtrl.text.trim()
+                        : feedUrl,
+                    feedUrl,
+                  );
+            }
+            if (ctx.mounted) Navigator.pop(ctx);
+          },
+          child: const Text(
+            'ADD',
+            style: TextStyle(
+              color: Color(0xFFE50914),
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+      ],
     ),
   );
 }
