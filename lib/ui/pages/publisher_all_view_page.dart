@@ -1,9 +1,11 @@
-﻿import "package:flutter/material.dart";
+import "package:flutter/material.dart";
+import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:manga_kuru/core/url_launcher.dart";
+import "package:manga_kuru/data/provider/favorite_provider.dart";
 import "package:manga_kuru/model/manga.dart";
 import "package:manga_kuru/model/publisher.dart";
 
-class PublisherAllViewPage extends StatefulWidget {
+class PublisherAllViewPage extends ConsumerStatefulWidget {
   final Publisher publisher;
   final List<Manga> mangas;
   const PublisherAllViewPage({
@@ -12,10 +14,11 @@ class PublisherAllViewPage extends StatefulWidget {
     required this.mangas,
   });
   @override
-  State<PublisherAllViewPage> createState() => _PublisherAllViewPageState();
+  ConsumerState<PublisherAllViewPage> createState() =>
+      _PublisherAllViewPageState();
 }
 
-class _PublisherAllViewPageState extends State<PublisherAllViewPage> {
+class _PublisherAllViewPageState extends ConsumerState<PublisherAllViewPage> {
   late List<Manga> _sortedMangas;
   int _sortIndex = 0;
 
@@ -100,6 +103,7 @@ class _PublisherAllViewPageState extends State<PublisherAllViewPage> {
   }
 
   Widget _buildGrid() {
+    final favoriteIds = ref.watch(favoriteIdsProvider);
     if (_sortedMangas.isEmpty) {
       return Center(
         child: Column(
@@ -142,7 +146,10 @@ class _PublisherAllViewPageState extends State<PublisherAllViewPage> {
             return _MangaflixGridTile(
               manga: manga,
               isNew: isNew,
+              isFavorite: favoriteIds.contains(manga.id),
               onTap: () => openMangaUrl(context, manga),
+              onToggleFavorite: () =>
+                  ref.read(favoriteProvider.notifier).toggleFavorite(manga),
             );
           },
         );
@@ -200,11 +207,15 @@ class _SortBar extends StatelessWidget {
 class _MangaflixGridTile extends StatelessWidget {
   final Manga manga;
   final bool isNew;
+  final bool isFavorite;
   final VoidCallback onTap;
+  final VoidCallback? onToggleFavorite;
   const _MangaflixGridTile({
     required this.manga,
     required this.isNew,
+    required this.isFavorite,
     required this.onTap,
+    this.onToggleFavorite,
   });
 
   @override

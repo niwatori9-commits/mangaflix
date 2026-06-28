@@ -1,42 +1,59 @@
-import 'package:flutter/material.dart';
-import 'package:manga_kuru/ui/pages/home_page.dart';
+import "package:flutter/material.dart";
+import "package:flutter_riverpod/flutter_riverpod.dart";
+import "package:manga_kuru/data/provider/settings_provider.dart";
+import "package:manga_kuru/ui/pages/home_page.dart";
 
-class MangaKuruApp extends StatelessWidget {
+class MangaKuruApp extends ConsumerWidget {
   const MangaKuruApp({super.key});
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isDarkMode = ref.watch(settingsProvider.select((s) => s.isDarkMode));
     return MaterialApp(
-      title: '',
+      title: "",
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorSchemeSeed: Colors.red,
-        useMaterial3: true,
-        brightness: Brightness.dark,
-        scaffoldBackgroundColor: const Color(0xFF141414),
-        appBarTheme: const AppBarTheme(backgroundColor: Colors.transparent, elevation: 0),
-        cardTheme: CardThemeData(
-          color: const Color(0xFF1E1E1E), elevation: 0,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        ),
-        textTheme: const TextTheme(
-          displayLarge: TextStyle(fontFamilyFallback: ['Yu Gothic', 'Meiryo']),
-          displayMedium: TextStyle(fontFamilyFallback: ['Yu Gothic', 'Meiryo']),
-          displaySmall: TextStyle(fontFamilyFallback: ['Yu Gothic', 'Meiryo']),
-          headlineLarge: TextStyle(fontFamilyFallback: ['Yu Gothic', 'Meiryo']),
-          headlineMedium: TextStyle(fontFamilyFallback: ['Yu Gothic', 'Meiryo']),
-          headlineSmall: TextStyle(fontFamilyFallback: ['Yu Gothic', 'Meiryo']),
-          titleLarge: TextStyle(fontFamilyFallback: ['Yu Gothic', 'Meiryo']),
-          titleMedium: TextStyle(fontFamilyFallback: ['Yu Gothic', 'Meiryo']),
-          titleSmall: TextStyle(fontFamilyFallback: ['Yu Gothic', 'Meiryo']),
-          bodyLarge: TextStyle(fontFamilyFallback: ['Yu Gothic', 'Meiryo']),
-          bodyMedium: TextStyle(fontFamilyFallback: ['Yu Gothic', 'Meiryo']),
-          bodySmall: TextStyle(fontFamilyFallback: ['Yu Gothic', 'Meiryo']),
-          labelLarge: TextStyle(fontFamilyFallback: ['Yu Gothic', 'Meiryo']),
-          labelMedium: TextStyle(fontFamilyFallback: ['Yu Gothic', 'Meiryo']),
-          labelSmall: TextStyle(fontFamilyFallback: ['Yu Gothic', 'Meiryo']),
-        ),
-      ),
+      theme: _buildTheme(Brightness.light),
+      darkTheme: _buildTheme(Brightness.dark),
+      themeMode: isDarkMode ? ThemeMode.dark : ThemeMode.light,
       home: const HomePage(),
+    );
+  }
+
+  ThemeData _buildTheme(Brightness brightness) {
+    final isDark = brightness == Brightness.dark;
+    return ThemeData(
+      colorSchemeSeed: Colors.red,
+      useMaterial3: true,
+      brightness: brightness,
+      scaffoldBackgroundColor: isDark
+          ? const Color(0xFF141414)
+          : const Color(0xFFF5F5F5),
+      appBarTheme: AppBarTheme(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        foregroundColor: isDark ? Colors.white : Colors.black,
+      ),
+      cardTheme: CardThemeData(
+        color: isDark ? const Color(0xFF1E1E1E) : const Color(0xFFFFFFFF),
+        elevation: 0,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      ),
+      textTheme: const TextTheme(
+        displayLarge: TextStyle(fontFamilyFallback: ["Yu Gothic", "Meiryo"]),
+        displayMedium: TextStyle(fontFamilyFallback: ["Yu Gothic", "Meiryo"]),
+        displaySmall: TextStyle(fontFamilyFallback: ["Yu Gothic", "Meiryo"]),
+        headlineLarge: TextStyle(fontFamilyFallback: ["Yu Gothic", "Meiryo"]),
+        headlineMedium: TextStyle(fontFamilyFallback: ["Yu Gothic", "Meiryo"]),
+        headlineSmall: TextStyle(fontFamilyFallback: ["Yu Gothic", "Meiryo"]),
+        titleLarge: TextStyle(fontFamilyFallback: ["Yu Gothic", "Meiryo"]),
+        titleMedium: TextStyle(fontFamilyFallback: ["Yu Gothic", "Meiryo"]),
+        titleSmall: TextStyle(fontFamilyFallback: ["Yu Gothic", "Meiryo"]),
+        bodyLarge: TextStyle(fontFamilyFallback: ["Yu Gothic", "Meiryo"]),
+        bodyMedium: TextStyle(fontFamilyFallback: ["Yu Gothic", "Meiryo"]),
+        bodySmall: TextStyle(fontFamilyFallback: ["Yu Gothic", "Meiryo"]),
+        labelLarge: TextStyle(fontFamilyFallback: ["Yu Gothic", "Meiryo"]),
+        labelMedium: TextStyle(fontFamilyFallback: ["Yu Gothic", "Meiryo"]),
+        labelSmall: TextStyle(fontFamilyFallback: ["Yu Gothic", "Meiryo"]),
+      ),
     );
   }
 }

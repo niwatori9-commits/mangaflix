@@ -5,33 +5,54 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class AppSettings {
   final List<Publisher> enabledPublishers;
-  const AppSettings({this.enabledPublishers = const []});
-  AppSettings copyWith({List<Publisher>? enabledPublishers}) =>
-    AppSettings(enabledPublishers: enabledPublishers ?? this.enabledPublishers);
+  final bool isDarkMode;
+  const AppSettings({
+    this.enabledPublishers = const [],
+    this.isDarkMode = true,
+  });
+  AppSettings copyWith({
+    List<Publisher>? enabledPublishers,
+    bool? isDarkMode,
+  }) => AppSettings(
+    enabledPublishers: enabledPublishers ?? this.enabledPublishers,
+    isDarkMode: isDarkMode ?? this.isDarkMode,
+  );
 }
 
 class SettingsNotifier extends Notifier<AppSettings> {
   @override
   AppSettings build() {
     _load();
-    return const AppSettings(enabledPublishers: []);
+    return const AppSettings(enabledPublishers: [], isDarkMode: true);
   }
 
   Future<void> _load() async {
     final prefs = await SharedPreferences.getInstance();
     final json = prefs.getString('settings_enabled_publishers');
-    if (json == null) {
+    final darkMode = prefs.getBool('settings_dark_mode') ?? true;
+    if (json == null || json.isEmpty) {
       // First run: enable all
-      state = AppSettings(enabledPublishers: Publisher.values.toList());
+      state = AppSettings(
+        enabledPublishers: Publisher.values.toList(),
+        isDarkMode: darkMode,
+      );
       return;
     }
     final list = (jsonDecode(json) as List).cast<String>();
     state = AppSettings(
       enabledPublishers: list
-        .map((n) => Publisher.values.where((p) => p.name == n).firstOrNull)
-        .whereType<Publisher>()
-        .toList(),
+          .map((n) => Publisher.values.where((p) => p.name == n).firstOrNull)
+          .whereType<Publisher>()
+          .toList(),
+      isDarkMode: darkMode,
     );
+  }
+
+  Future<void> toggleDarkMode() async {
+    final newValue = !state.isDarkMode;
+    state = state.copyWith(isDarkMode: newValue);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('settings_dark_mode', newValue);
   }
 
   Future<void> togglePublisher(Publisher p) async {
@@ -43,7 +64,10 @@ class SettingsNotifier extends Notifier<AppSettings> {
     }
     state = state.copyWith(enabledPublishers: list);
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('settings_enabled_publishers', jsonEncode(list.map((p) => p.name).toList()));
+    await prefs.setString(
+      'settings_enabled_publishers',
+      jsonEncode(list.map((p) => p.name).toList()),
+    );
   }
 
   Future<void> clearCache() async {

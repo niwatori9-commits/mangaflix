@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:manga_kuru/model/manga.dart';
+import "package:flutter/material.dart";
+import "package:manga_kuru/model/manga.dart";
 
 class NetflixCard extends StatelessWidget {
   final Manga manga;
@@ -7,6 +7,8 @@ class NetflixCard extends StatelessWidget {
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
   final bool showNewBadge;
+  final bool isFavorite;
+  final VoidCallback? onToggleFavorite;
 
   const NetflixCard({
     super.key,
@@ -15,6 +17,8 @@ class NetflixCard extends StatelessWidget {
     this.onTap,
     this.onLongPress,
     this.showNewBadge = false,
+    this.isFavorite = false,
+    this.onToggleFavorite,
   });
 
   @override
@@ -49,29 +53,38 @@ class NetflixCard extends StatelessWidget {
                     children: [
                       _buildThumbnail(),
                       Positioned(
-                        bottom: 0, left: 0, right: 0,
+                        bottom: 0,
+                        left: 0,
+                        right: 0,
                         child: Container(
                           height: 56,
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
                               begin: Alignment.topCenter,
                               end: Alignment.bottomCenter,
-                              colors: [Colors.transparent, Colors.black.withValues(alpha: 0.7)],
+                              colors: [
+                                Colors.transparent,
+                                Colors.black.withValues(alpha: 0.7),
+                              ],
                             ),
                           ),
                         ),
                       ),
                       if (showNewBadge)
                         Positioned(
-                          top: 6, left: 6,
+                          top: 6,
+                          left: 6,
                           child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 3,
+                            ),
                             decoration: BoxDecoration(
                               color: theme.colorScheme.primary,
                               borderRadius: BorderRadius.circular(3),
                             ),
                             child: const Text(
-                              'NEW',
+                              "NEW",
                               style: TextStyle(
                                 color: Colors.white,
                                 fontSize: 9,
@@ -82,9 +95,35 @@ class NetflixCard extends StatelessWidget {
                             ),
                           ),
                         ),
-                      if (manga.episodeTitle != null && manga.episodeTitle!.isNotEmpty)
+                      // Favorite button top-right
+                      Positioned(
+                        top: 4,
+                        right: 4,
+                        child: GestureDetector(
+                          onTap: onToggleFavorite,
+                          child: Container(
+                            width: 24,
+                            height: 24,
+                            decoration: BoxDecoration(
+                              color: Colors.black.withValues(alpha: 0.4),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              isFavorite ? Icons.star : Icons.star_border,
+                              color: isFavorite
+                                  ? const Color(0xFFFFD700)
+                                  : Colors.white.withValues(alpha: 0.7),
+                              size: 14,
+                            ),
+                          ),
+                        ),
+                      ),
+                      if (manga.episodeTitle != null &&
+                          manga.episodeTitle!.isNotEmpty)
                         Positioned(
-                          bottom: 6, left: 6, right: 6,
+                          bottom: 6,
+                          left: 6,
+                          right: 6,
                           child: Text(
                             manga.episodeTitle!,
                             maxLines: 1,
@@ -124,7 +163,7 @@ class NetflixCard extends StatelessWidget {
       return Image.network(
         imageUrl,
         fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => _placeholder(),
+        errorBuilder: (_, error, stackTrace) => _placeholder(),
       );
     }
     return _placeholder();
