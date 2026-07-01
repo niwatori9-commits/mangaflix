@@ -1,38 +1,26 @@
 ﻿# Flutter
 .dart_tool/
-.packages
 build/
-*.iml
-.idea/
-.vscode/
-*.lock
-*.log
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# Android
+.gradle/
+
+# iOS
+ios/Pods/
 
 # Windows
+build/windows/
 *.exe
-*.dll
-*.pdb
-*.exp
-*.lib
-*.obj
-*.ilk
-*.ncb
-*.sdf
-*.suo
-*.user
-*.vs/
+
+# Env
+.env
+
+# IDE
+.vscode/
+.idea/
 
 # OS
 .DS_Store
 Thumbs.db
-
-# Tools
-tools/*.js
-tools/*.py
-tools/*.txt
-!tools/*.dart
-
-# IDE
-*.swp
-*.swo
-*~
