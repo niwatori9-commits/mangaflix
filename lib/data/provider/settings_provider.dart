@@ -6,16 +6,24 @@ import 'package:shared_preferences/shared_preferences.dart';
 class AppSettings {
   final List<Publisher> enabledPublishers;
   final bool isDarkMode;
+  final bool publisherSourcesEnabled;
+  final bool customSourcesEnabled;
   const AppSettings({
     this.enabledPublishers = const [],
     this.isDarkMode = true,
+    this.publisherSourcesEnabled = true,
+    this.customSourcesEnabled = true,
   });
   AppSettings copyWith({
     List<Publisher>? enabledPublishers,
     bool? isDarkMode,
+    bool? publisherSourcesEnabled,
+    bool? customSourcesEnabled,
   }) => AppSettings(
     enabledPublishers: enabledPublishers ?? this.enabledPublishers,
     isDarkMode: isDarkMode ?? this.isDarkMode,
+    publisherSourcesEnabled: publisherSourcesEnabled ?? this.publisherSourcesEnabled,
+    customSourcesEnabled: customSourcesEnabled ?? this.customSourcesEnabled,
   );
 }
 
@@ -23,7 +31,7 @@ class SettingsNotifier extends Notifier<AppSettings> {
   @override
   AppSettings build() {
     _load();
-    return const AppSettings(enabledPublishers: [], isDarkMode: true);
+    return AppSettings(enabledPublishers: Publisher.values.toList(), isDarkMode: true, publisherSourcesEnabled: true, customSourcesEnabled: true);
   }
 
   Future<void> _load() async {
@@ -35,6 +43,8 @@ class SettingsNotifier extends Notifier<AppSettings> {
       state = AppSettings(
         enabledPublishers: Publisher.values.toList(),
         isDarkMode: darkMode,
+        publisherSourcesEnabled: true,
+        customSourcesEnabled: true,
       );
       return;
     }
@@ -45,11 +55,13 @@ class SettingsNotifier extends Notifier<AppSettings> {
           .whereType<Publisher>()
           .toList(),
       isDarkMode: darkMode,
+      publisherSourcesEnabled: prefs.getBool('settings_publisher_sources') ?? true,
+      customSourcesEnabled: prefs.getBool('settings_custom_sources') ?? true,
     );
   }
 
   Future<void> setEnabledPublishers(List<Publisher> publishers) async {
-    state = state.copyWith(enabledPublishers: publishers);
+    state = state.copyWith(enabledPublishers: publishers, publisherSourcesEnabled: true);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(
       'settings_enabled_publishers',
@@ -71,7 +83,8 @@ class SettingsNotifier extends Notifier<AppSettings> {
     } else {
       list.add(p);
     }
-    state = state.copyWith(enabledPublishers: list);
+    // Auto-enable master when toggling individual
+    state = state.copyWith(enabledPublishers: list, publisherSourcesEnabled: true);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(
       'settings_enabled_publishers',
@@ -79,10 +92,22 @@ class SettingsNotifier extends Notifier<AppSettings> {
     );
   }
 
+  Future<void> togglePublisherSourcesMaster(bool enabled) async {
+    state = state.copyWith(publisherSourcesEnabled: enabled);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('settings_publisher_sources', enabled);
+  }
+
+  Future<void> toggleCustomSourcesMaster(bool enabled) async {
+    state = state.copyWith(customSourcesEnabled: enabled);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('settings_custom_sources', enabled);
+  }
+
   Future<void> clearCache() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.clear();
-    state = const AppSettings(enabledPublishers: []);
+    state = const AppSettings(enabledPublishers: [], publisherSourcesEnabled: true, customSourcesEnabled: true);
     await _load();
   }
 }

@@ -1,7 +1,6 @@
-﻿import "package:manga_kuru/data/source/comic_days_pickup_source.dart";
-import "package:manga_kuru/data/source/comic_walker_source.dart";
-import "package:manga_kuru/data/source/local_source.dart";
+﻿import "package:manga_kuru/data/source/local_source.dart";
 import "package:manga_kuru/data/source/magapoke_ranking_source.dart";
+import "package:manga_kuru/data/source/giga_viewer_source.dart";
 import "package:manga_kuru/data/source/ogp_fetcher.dart";
 import "package:manga_kuru/data/source/work_rss_source.dart";
 import "package:manga_kuru/data/source/update_source.dart";
@@ -24,33 +23,36 @@ class MangaRepository {
 
   static List<UpdateSource> _defaultSources() {
     return [
-      // Magapoke: ranked RSS (CDN)
-      MagapokeRankingSource(),
-      // Jump+: series RSS
-      WorkRssSource(
-        name: 'Jump+',
-        feedUrl: 'https://shonenjumpplus.com/rss',
-        publisher: Publisher.shonenJumpPlus,
-        rssOrigin: 'https://shonenjumpplus.com',
-      ),
-      // Sunday Webry: series RSS
-      WorkRssSource(
-        name: 'Sunday Webry',
-        feedUrl: 'https://www.sunday-webry.com/rss',
-        publisher: Publisher.sundayWebry,
-        rssOrigin: 'https://www.sunday-webry.com',
-      ),
-      // Comic DAYS: pickup RSS
-      ComicDaysPickupSource(),
-      // Kurage Bunch: series RSS
-      WorkRssSource(
-        name: 'Kurage Bunch',
-        feedUrl: 'https://kuragebunch.com/rss',
-        publisher: Publisher.kurageBunch,
-        rssOrigin: 'https://kuragebunch.com',
-      ),
-      // Comic Walker: __NEXT_DATA__
-      ComicWalkerSource(),
+      MagapokeRssSource(),
+      GigaViewerSource(sites: [
+        GigaViewerSiteConfig(publisher: Publisher.shonenJumpPlus, feedUrl: "https://shonenjumpplus.com/rss"),
+        GigaViewerSiteConfig(publisher: Publisher.tonariNoYj, feedUrl: "https://tonarinoyj.jp/rss"),
+        GigaViewerSiteConfig(publisher: Publisher.comicDays, feedUrl: "https://comic-days.com/rss"),
+        GigaViewerSiteConfig(publisher: Publisher.andSofa, feedUrl: "https://andsofa.com/rss"),
+        GigaViewerSiteConfig(publisher: Publisher.morningTwo, feedUrl: "https://morning-two.com/rss"),
+        GigaViewerSiteConfig(publisher: Publisher.tsukiMagaKichi, feedUrl: "https://comic.manga-magazine.com/rss"),
+        GigaViewerSiteConfig(publisher: Publisher.bibliosirius, feedUrl: "https://bibliosirius.kodansha.co.jp/rss"),
+        GigaViewerSiteConfig(publisher: Publisher.kuragebunch, feedUrl: "https://kuragebunch.com/rss"),
+        GigaViewerSiteConfig(publisher: Publisher.comicBunchKai, feedUrl: "https://comicbunch-kai.com/rss"),
+        GigaViewerSiteConfig(publisher: Publisher.kujirabunch, feedUrl: "https://kujirabunch.com/rss"),
+        GigaViewerSiteConfig(publisher: Publisher.herosWeb, feedUrl: "https://heros-web.com/rss"),
+        GigaViewerSiteConfig(publisher: Publisher.comicBorder, feedUrl: "https://comicborder.com/rss"),
+        GigaViewerSiteConfig(publisher: Publisher.comicGardo, feedUrl: "https://comic-gardo.com/rss"),
+        GigaViewerSiteConfig(publisher: Publisher.comicGardoPlus, feedUrl: "https://comic-gardo-plus.com/rss"),
+        GigaViewerSiteConfig(publisher: Publisher.comicZenon, feedUrl: "https://comic-zenon.com/rss"),
+        GigaViewerSiteConfig(publisher: Publisher.magcomi, feedUrl: "https://magcomi.com/rss"),
+        GigaViewerSiteConfig(publisher: Publisher.webAction, feedUrl: "https://comic-action.com/rss"),
+        GigaViewerSiteConfig(publisher: Publisher.comicTrail, feedUrl: "https://comic-trail.com/rss"),
+        GigaViewerSiteConfig(publisher: Publisher.mangaTimeSquare, feedUrl: "https://manga-time-square.com/rss"),
+        GigaViewerSiteConfig(publisher: Publisher.feelWeb, feedUrl: "https://feelweb.jp/rss"),
+        GigaViewerSiteConfig(publisher: Publisher.sundayWebry, feedUrl: "https://www.sunday-webry.com/rss"),
+        GigaViewerSiteConfig(publisher: Publisher.ogyaaa, feedUrl: "https://ogyaaa.com/rss"),
+        GigaViewerSiteConfig(publisher: Publisher.comicEarthstar, feedUrl: "https://comic-earthstar.com/rss"),
+        GigaViewerSiteConfig(publisher: Publisher.ourFeel, feedUrl: "https://ourfeel.jp/rss"),
+        GigaViewerSiteConfig(publisher: Publisher.comicSeasons, feedUrl: "https://comic-seasons.com/rss"),
+        GigaViewerSiteConfig(publisher: Publisher.ichicomi, feedUrl: "https://ichicomi.com/rss"),
+        GigaViewerSiteConfig(publisher: Publisher.comicYours, feedUrl: "https://comic-yours.com/rss"),
+      ]),
     ];
   }
 
@@ -83,7 +85,7 @@ class MangaRepository {
     for (final source in _sources) {
       try {
         final mangas = await source.fetch();
-        results.addAll(mangas.take(30));
+        results.addAll(mangas);
       } catch (_) {}
     }
     return results;
@@ -94,6 +96,10 @@ class MangaRepository {
     final map = <Publisher, List<Manga>>{};
     for (final manga in all) {
       map.putIfAbsent(manga.publisher, () => []).add(manga);
+    }
+    // Ensure all publishers are in the map (even empty ones) to show section headers
+    for (final p in Publisher.values) {
+      map.putIfAbsent(p, () => []);
     }
     return map;
   }
@@ -127,3 +133,11 @@ class MangaRepository {
       _localSource.removeFavorite(mangaId);
   Future<bool> isFavorite(String mangaId) => _localSource.isFavorite(mangaId);
 }
+
+
+
+
+
+
+
+

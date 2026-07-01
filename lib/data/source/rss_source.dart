@@ -1,4 +1,4 @@
-import "package:http/http.dart" as http;
+﻿import "package:http/http.dart" as http;
 import "package:manga_kuru/core/rss_title_extractor.dart";
 import "package:manga_kuru/core/work_title_guesser.dart";
 import "package:manga_kuru/data/source/update_source.dart";
@@ -92,6 +92,10 @@ class RssSource implements UpdateSource {
       if (enclosure != null) {
         enclosureUrl = enclosure.getAttribute("url");
       }
+      if (enclosureUrl == null) {
+        final mediaThumb = item.findElements("thumbnail").firstOrNull;
+        if (mediaThumb != null) enclosureUrl = mediaThumb.getAttribute("url");
+      }
 
       return Manga(
         id: link,
@@ -148,7 +152,7 @@ class RssSource implements UpdateSource {
 
   DateTime? _parseDate(String? dateStr) {
     if (dateStr == null || dateStr.isEmpty) return null;
-    return DateTime.tryParse(dateStr);
+    return parseRssDate(dateStr);
   }
 
   String? _extractImageUrl(String? html) {
@@ -157,3 +161,4 @@ class RssSource implements UpdateSource {
     return match?.group(1);
   }
 }
+
