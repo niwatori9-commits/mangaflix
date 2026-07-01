@@ -46,18 +46,13 @@ const _templates = [
     label: "COMIC DAYS",
     subtitle: "comic-days.com",
     publisher: Publisher.comicDays,
+    recommended: true,
   ),
   _SourceTemplate(
-    id: "kurage",
-    label: "KURAGE BUNCH",
-    subtitle: "kuragebunch.com",
-    publisher: Publisher.kurageBunch,
-  ),
-  _SourceTemplate(
-    id: "kadocomi",
-    label: "KADOCOMI",
-    subtitle: "comic-walker.com",
-    publisher: Publisher.kadoComi,
+    id: "tonarino",
+    label: "TONARI NO YJ",
+    subtitle: "tonarinoyj.jp",
+    publisher: Publisher.tonariNoYj,
   ),
 ];
 

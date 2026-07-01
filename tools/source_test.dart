@@ -1,22 +1,26 @@
-﻿import 'package:manga_kuru/data/source/rss_source.dart';
-import 'package:manga_kuru/model/publisher.dart';
+import "package:manga_kuru/data/source/work_rss_source.dart";
+import "package:manga_kuru/model/publisher.dart";
 
 void main() async {
   final sources = [
-    RssSource(name: 'マガポケ', feedUrl: 'https://pocket.shonenmagazine.com/article/feed', publisher: Publisher.magaPoke),
-    RssSource(name: '少年ジャンプ+', feedUrl: 'https://shonenjumpplus.com/rss', publisher: Publisher.shonenJumpPlus),
-    RssSource(name: 'サンデーうぇぶり', feedUrl: 'https://www.sunday-webry.com/rss', publisher: Publisher.sundayWebry),
-    RssSource(name: 'コミックDAYS', feedUrl: 'https://comic-days.com/rss', publisher: Publisher.comicDays),
-    RssSource(name: 'くらげバンチ', feedUrl: 'https://kuragebunch.com/rss', publisher: Publisher.kurageBunch),
+    WorkRssSource(
+      name: "Jump+",
+      feedUrl: "https://shonenjumpplus.com/rss",
+      publisher: Publisher.shonenJumpPlus,
+      rssOrigin: "https://shonenjumpplus.com",
+    ),
+    WorkRssSource(
+      name: "Sunday Webry",
+      feedUrl: "https://www.sunday-webry.com/rss",
+      publisher: Publisher.sundayWebry,
+      rssOrigin: "https://www.sunday-webry.com",
+    ),
   ];
-
-  for (final source in sources) {
-    try {
-      final mangas = await source.fetch();
-      final manga = mangas.isNotEmpty ? mangas.first.title : '(なし)';
-      print('✅ ${source.name}: ${mangas.length}件 (例: $manga)');
-    } catch (e) {
-      print('❌ ${source.name}: $e');
+  for (final s in sources) {
+    print("=== ${s.name} ===");
+    final mangas = await s.fetch();
+    for (final m in mangas) {
+      print("  ${m.title} / ${m.episodeTitle} / ${m.publisher.displayName}");
     }
   }
 }

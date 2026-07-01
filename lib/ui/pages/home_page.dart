@@ -1,3 +1,4 @@
+﻿import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -9,8 +10,11 @@ import 'package:manga_kuru/model/manga.dart';
 import 'package:manga_kuru/model/publisher.dart';
 import 'package:manga_kuru/ui/pages/favorites_page.dart';
 import 'package:manga_kuru/data/provider/source_provider.dart';
+import 'package:manga_kuru/data/provider/favorite_provider.dart';
 import 'package:manga_kuru/core/url_converter.dart';
 import 'package:manga_kuru/ui/pages/settings_page.dart';
+import 'package:manga_kuru/data/provider/update_history_provider.dart';
+import 'package:manga_kuru/ui/pages/weekly_archive_page.dart';
 import 'package:manga_kuru/ui/widgets/publisher_section.dart';
 import 'package:manga_kuru/ui/widgets/today_updates_section.dart';
 
@@ -151,10 +155,11 @@ class _HomeContent extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final allUpdatesAsync = ref.watch(allPublisherMangasProvider);
     final favUpdatesAsync = ref.watch(favoriteUpdatesProvider);
+    final customUpdatesAsync = ref.watch(customSourceUpdatesProvider);
     return RefreshIndicator(
       onRefresh: () async => onRefresh(),
       child: ListView(
-        children: [_buildBody(context, ref, allUpdatesAsync, favUpdatesAsync)],
+        children: [_buildBody(context, ref, allUpdatesAsync, favUpdatesAsync, customUpdatesAsync)],
       ),
     );
   }
@@ -164,10 +169,14 @@ class _HomeContent extends ConsumerWidget {
     WidgetRef ref,
     AsyncValue<Map<Publisher, List<Manga>>> allUpdatesAsync,
     AsyncValue<List<Manga>> favUpdatesAsync,
+    AsyncValue<List<Manga>> customUpdatesAsync,
   ) {
     return allUpdatesAsync.when(
       data: (publisherMap) {
-        final allMangas = publisherMap.values.expand((list) => list).toList();
+        final publisherMangas = publisherMap.values.expand((list) => list).toList();
+        final customMangas = customUpdatesAsync.whenOrNull(data: (list) => list) ?? [];
+        final allMangas = [...publisherMangas, ...customMangas];
+        ref.read(updateHistoryProvider.notifier).recordUpdates(allMangas);
         final now = DateTime.now();
         final todayMangas = allMangas
             .where(
@@ -194,7 +203,9 @@ class _HomeContent extends ConsumerWidget {
             if (allMangas.isNotEmpty)
               _HeroBanner(
                 mangas: allMangas,
+                favoriteIds: ref.watch(favoriteIdsProvider),
                 onTap: (manga) => openMangaUrl(context, manga),
+                onToggleFavorite: (manga) => ref.read(favoriteProvider.notifier).toggleFavorite(manga),
               ),
             // Today updates section
             if (todayMangas.isNotEmpty)
@@ -204,6 +215,55 @@ class _HomeContent extends ConsumerWidget {
               ),
             if (todayMangas.isNotEmpty)
               Container(
+                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                height: 2,
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [Color(0xFFE50914), Color(0xFF8B0000), Colors.transparent],
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                  ),
+                ),
+              ),
+            // Weekly Archive
+            if (allMangas.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                child: Row(
+                  children: [
+                    Icon(Icons.history, size: 16, color: Colors.grey.shade500),
+                    const SizedBox(width: 6),
+                    Text("WEEKLY ARCHIVE", style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.grey.shade400, letterSpacing: 1)),
+                    const Spacer(),
+                    GestureDetector(
+                      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const WeeklyArchivePage())),
+                      child: Row(children: [
+                        Text("ALL", style: TextStyle(fontSize: 11, color: Color(0xFFE50914), fontWeight: FontWeight.w700)),
+                        Icon(Icons.chevron_right, size: 16, color: Color(0xFFE50914)),
+                      ]),
+                    ),
+                  ],
+                ),
+              ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  for (final dayLabel in ["月", "火", "水", "木", "金", "土", "日"])
+                    GestureDetector(
+                      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const WeeklyArchivePage())),
+                      child: Container(
+                        width: 40, height: 40,
+                        decoration: BoxDecoration(color: const Color(0xFF2A2A2A), borderRadius: BorderRadius.circular(20), border: Border.all(color: Colors.grey.shade700, width: 1)),
+                        child: Center(child: Text(dayLabel, style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700))),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 8),
+            Container(
                 margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 height: 2,
                 decoration: const BoxDecoration(
@@ -255,8 +315,10 @@ class _HomeContent extends ConsumerWidget {
 
 class _HeroBanner extends StatelessWidget {
   final List<Manga> mangas;
+  final Set<String> favoriteIds;
   final void Function(Manga) onTap;
-  const _HeroBanner({required this.mangas, required this.onTap});
+  final void Function(Manga) onToggleFavorite;
+  const _HeroBanner({required this.mangas, this.favoriteIds = const {}, required this.onTap, required this.onToggleFavorite});
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -476,3 +538,5 @@ void _showAddDialog(BuildContext context, WidgetRef ref) {
     ),
   );
 }
+
+
