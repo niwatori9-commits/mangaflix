@@ -101,6 +101,7 @@ class NetflixCard extends StatelessWidget {
                         right: 4,
                         child: GestureDetector(
                           onTap: onToggleFavorite,
+                          behavior: HitTestBehavior.opaque,
                           child: Container(
                             width: 24,
                             height: 24,

@@ -1,10 +1,9 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:manga_kuru/model/manga.dart';
 import 'package:manga_kuru/model/publisher.dart';
-import 'package:manga_kuru/data/provider/favorite_provider.dart';
 import 'package:manga_kuru/ui/pages/publisher_all_view_page.dart';
-import 'package:manga_kuru/ui/widgets/netflix_card.dart';
+import 'package:manga_kuru/ui/widgets/horizontal_manga_section.dart';
 
 class PublisherSection extends ConsumerWidget {
   final Publisher publisher;
@@ -21,24 +20,46 @@ class PublisherSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (mangas.isEmpty) return const SizedBox.shrink();
     final theme = Theme.of(context);
-    final favoriteIds = ref.watch(favoriteIdsProvider);
     final displayMangas = mangas.take(10).toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Red accent line
+        SectionHeader(publisher: publisher, mangas: mangas, theme: theme),
+        if (mangas.isNotEmpty)
+          HorizontalMangaSection(
+            mangas: displayMangas,
+            height: 260,
+            showNewBadge: true,
+            onMangaTap: onMangaTap,
+          ),
+      ],
+    );
+  }
+}
+
+class SectionHeader extends StatelessWidget {
+  final Publisher publisher;
+  final List<Manga> mangas;
+  final ThemeData theme;
+  const SectionHeader({
+    super.key,
+    required this.publisher,
+    required this.mangas,
+    required this.theme,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
         Container(
           margin: const EdgeInsets.fromLTRB(16, 2, 16, 0),
           height: 2,
           decoration: const BoxDecoration(
             gradient: LinearGradient(
-              colors: [
-                Color(0xFFE50914),
-                Color(0xFF8B0000),
-                Colors.transparent,
-              ],
+              colors: [Color(0xFFE50914), Color(0xFF8B0000), Colors.transparent],
               begin: Alignment.centerLeft,
               end: Alignment.centerRight,
             ),
@@ -76,49 +97,19 @@ class PublisherSection extends ConsumerWidget {
               const Spacer(),
               if (mangas.length > 10)
                 IconButton(
-                  icon: Icon(
-                    Icons.chevron_right,
-                    color: theme.colorScheme.onSurfaceVariant,
+                  icon: Icon(Icons.chevron_right, color: theme.colorScheme.onSurfaceVariant),
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => PublisherAllViewPage(publisher: publisher, mangas: mangas),
+                    ),
                   ),
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => PublisherAllViewPage(
-                          publisher: publisher,
-                          mangas: mangas,
-                        ),
-                      ),
-                    );
-                  },
-                  tooltip: null,
                 ),
             ],
-          ),
-        ),
-        SizedBox(
-          height: 260,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            itemCount: displayMangas.length,
-            separatorBuilder: (_, __) => const SizedBox(width: 10),
-            itemBuilder: (context, index) {
-              final manga = displayMangas[index];
-              final isNewManga = isNew?.call(manga) ?? false;
-              return NetflixCard(
-                manga: manga,
-                width: 140,
-                showNewBadge: isNewManga,
-                isFavorite: favoriteIds.contains(manga.id),
-                onToggleFavorite: () =>
-                    ref.read(favoriteProvider.notifier).toggleFavorite(manga),
-                onTap: onMangaTap != null ? () => onMangaTap!(manga) : null,
-              );
-            },
           ),
         ),
       ],
     );
   }
 }
+
